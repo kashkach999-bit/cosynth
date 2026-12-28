@@ -1,1 +1,2162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>coSynth — AI-Powered Web Synthesizer</title>
+  <style>
+    :root {
+      --bg-0: #0b0d12;
+      --bg-1: #131722;
+      --bg-2: #1b2130;
+      --bg-3: #242c3f;
+      --border: #2c354b;
+      --text-0: #f1f5f9;
+      --text-1: #94a3b8;
+      --text-2: #64748b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --ai: #a855f7;
+      --ai-glow: rgba(168, 85, 247, 0.45);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
 
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-0);
+      color: var(--text-0);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      overflow-x: hidden;
+    }
+
+    /* Layout */
+    .app-shell {
+      display: grid;
+      grid-template-rows: 54px 1fr;
+      height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: var(--bg-1);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--ai));
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #fff;
+      box-shadow: 0 0 14px var(--ai-glow);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      min-height: 0;
+    }
+
+    @media (max-width: 1120px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 520px;
+      }
+      .app-shell { height: auto; min-height: 100vh; }
+    }
+
+    /* Synth Panel */
+    .synth-pane {
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.06), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(168, 85, 247, 0.06), transparent 40%),
+        var(--bg-0);
+    }
+
+    .patch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-wrap: wrap;
+    }
+
+    .patch-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .patch-name {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      min-width: 170px;
+    }
+
+    /* AI Diff Banner */
+    .ai-review-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.16), rgba(56, 189, 248, 0.12));
+      border: 1px solid var(--ai);
+      border-radius: var(--radius);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.18);
+    }
+    .ai-review-bar.visible { display: flex; }
+
+    /* Walkthrough Bar */
+    .walkthrough-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+    }
+    .walkthrough-bar.visible { display: flex; }
+
+    /* Modules Grid */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 12px;
+    }
+
+    .module {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .module-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-1);
+    }
+
+    .knobs-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+      gap: 10px 6px;
+      align-items: start;
+    }
+
+    /* Rotary Knob */
+    .knob-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+      padding: 4px;
+      border-radius: 8px;
+      transition: background 0.2s, box-shadow 0.2s;
+      user-select: none;
+    }
+
+    .knob-wrap.ai-changed {
+      background: rgba(168, 85, 247, 0.14);
+      box-shadow: 0 0 0 1px var(--ai), 0 0 14px var(--ai-glow);
+    }
+
+    .knob-wrap.walkthrough-active {
+      background: rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 0 2px var(--accent), 0 0 18px var(--accent-glow);
+      animation: pulseGlow 1.3s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 0 10px var(--accent-glow); }
+      50% { box-shadow: 0 0 0 2px #fff, 0 0 22px var(--accent); }
+    }
+
+    .knob-svg {
+      width: 52px;
+      height: 52px;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .knob-label {
+      font-size: 10px;
+      color: var(--text-1);
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .knob-val {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--accent);
+      background: var(--bg-2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .knob-diff-tag {
+      position: absolute;
+      top: -6px;
+      right: -2px;
+      font-size: 9px;
+      font-family: var(--mono);
+      background: var(--ai);
+      color: #fff;
+      padding: 1px 4px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .select-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .select-row label {
+      font-size: 11px;
+      color: var(--text-1);
+    }
+
+    select, input[type="text"], input[type="password"] {
+      background: var(--bg-2);
+      color: var(--text-0);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+
+    /* Visualizer & Keyboard */
+    .viz-row {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 12px;
+    }
+    @media (max-width: 780px) {
+      .viz-row { grid-template-columns: 1fr; }
+    }
+
+    .viz-box {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    canvas#scopeCanvas {
+      width: 100%;
+      height: 76px;
+      background: #07090d;
+      border-radius: 6px;
+      border: 1px solid #1c2333;
+      display: block;
+    }
+
+    .keyboard-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .keyboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .piano {
+      position: relative;
+      height: 112px;
+      display: flex;
+      user-select: none;
+      overflow-x: auto;
+      background: #080a0f;
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .key-white {
+      flex: 1 0 32px;
+      height: 100%;
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+      border: 1px solid #475569;
+      border-radius: 0 0 5px 5px;
+      margin: 0 1px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      color: #334155;
+      font-size: 10px;
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+    .key-white.active {
+      background: linear-gradient(180deg, #bae6fd 0%, var(--accent) 100%);
+      color: #082f49;
+    }
+    .key-white.ai-playing {
+      background: linear-gradient(180deg, #e9d5ff 0%, var(--ai) 100%);
+      color: #fff;
+    }
+
+    .key-black {
+      width: 22px;
+      height: 62%;
+      background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+      border: 1px solid #020617;
+      border-radius: 0 0 4px 4px;
+      position: absolute;
+      top: 4px;
+      z-index: 3;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 5px;
+      color: #94a3b8;
+      font-size: 9px;
+      font-family: var(--mono);
+    }
+    .key-black.active {
+      background: linear-gradient(180deg, var(--accent) 0%, #0284c7 100%);
+      color: #fff;
+    }
+    .key-black.ai-playing {
+      background: linear-gradient(180deg, var(--ai) 0%, #7e22ce 100%);
+      color: #fff;
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--bg-2);
+      color: var(--text-0);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: var(--bg-3); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #061523; border-color: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: #7dd3fc; }
+    .btn-ai { background: var(--ai); color: #fff; border-color: var(--ai); }
+    .btn-ai:hover:not(:disabled) { background: #c084fc; }
+    .btn-ok { background: var(--ok); color: #052e16; border-color: var(--ok); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: var(--danger); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* AI Co-Pilot Sidebar */
+    .ai-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-1);
+      border-left: 1px solid var(--border);
+      min-height: 0;
+    }
+
+    .ai-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-2);
+    }
+    .ai-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-1);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .ai-tab.active {
+      color: var(--text-0);
+      border-bottom-color: var(--ai);
+      background: var(--bg-1);
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+    .tab-panel.active { display: flex; }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      line-height: 1.45;
+      font-size: 12.5px;
+      max-width: 94%;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+    }
+    .msg.tool {
+      align-self: flex-start;
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px dashed rgba(168, 85, 247, 0.45);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #d8b4fe;
+      padding: 7px 10px;
+    }
+    .msg.error {
+      align-self: stretch;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      padding: 6px 12px;
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+      background: var(--bg-0);
+    }
+    .chip {
+      white-space: nowrap;
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--text-0); border-color: var(--ai); }
+
+    .chat-composer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-1);
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    textarea#chatInput {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 110px;
+      background: var(--bg-2);
+      color: var(--text-0);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+    textarea#chatInput:focus { border-color: var(--ai); }
+
+    .audio-upload-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-family: var(--mono);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 5px 8px;
+    }
+    .audio-upload-pill.visible { display: flex; }
+
+    /* History List */
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      padding: 9px 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .history-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+    .badge {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-ai { background: rgba(168, 85, 247, 0.25); color: #e9d5ff; }
+    .badge-human { background: rgba(56, 189, 248, 0.2); color: #bae6fd; }
+    .badge-play { background: rgba(34, 197, 94, 0.2); color: #bbf7d0; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .modal h3 { margin: 0; font-size: 16px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; color: var(--text-1); font-weight: 600; }
+    .hint { font-size: 11px; color: var(--text-2); line-height: 1.4; }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      display: inline-block;
+      background: var(--danger);
+    }
+    .status-dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">cS</div>
+      <span>coSynth</span>
+      <span style="font-size:11px;color:var(--text-2);font-weight:500;">AI Studio Gemini Synth</span>
+    </div>
+    <div class="topbar-controls">
+      <button class="btn btn-sm" id="undoBtn" title="Undo last change" disabled>↶ Undo</button>
+      <button class="btn btn-sm" id="redoBtn" title="Redo" disabled>↷ Redo</button>
+      <button class="btn btn-sm" id="exportPatchBtn">⬇ Export Patch</button>
+      <button class="btn btn-sm" id="importPatchBtn">⬆ Import Patch</button>
+      <input type="file" id="importPatchFile" accept=".json" hidden />
+      <button class="btn btn-sm" id="openSettingsBtn">
+        <span class="status-dot" id="apiKeyDot"></span>
+        API Key / Model
+      </button>
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <!-- Left: Synthesizer -->
+    <main class="synth-pane">
+      <!-- Patch Bar -->
+      <div class="patch-bar">
+        <div class="patch-left">
+          <span style="color:var(--text-2);font-size:11px;font-weight:700;text-transform:uppercase;">Patch</span>
+          <input type="text" class="patch-name" id="patchNameInput" value="Init Saw" />
+          <select id="presetSelect" title="Load factory preset"></select>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-sm btn-primary" id="auditionBtn">▶ Play Riff</button>
+          <button class="btn btn-sm btn-danger" id="panicBtn">■ Panic</button>
+        </div>
+      </div>
+
+      <!-- AI Review Bar (Keep / Reject changes) -->
+      <div class="ai-review-bar" id="aiReviewBar">
+        <div>
+          <strong style="color:#e9d5ff;">AI modified <span id="aiDiffCount">0</span> parameters</strong>
+          <div style="font-size:11px;color:var(--text-1);" id="aiReviewSummary">Review the glowing purple knobs before keeping.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-ok" id="keepChangesBtn">✓ Keep Changes</button>
+          <button class="btn btn-sm btn-danger" id="rejectChangesBtn">✕ Reject</button>
+        </div>
+      </div>
+
+      <!-- Interactive Walkthrough Bar -->
+      <div class="walkthrough-bar" id="walkthroughBar">
+        <div>
+          <strong style="color:var(--accent);" id="wtStepTitle">Walkthrough Step 1/1</strong>
+          <div style="font-size:12px;color:var(--text-0);margin-top:2px;" id="wtStepDesc"></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm" id="wtPrevBtn">◀ Prev</button>
+          <button class="btn btn-sm btn-primary" id="wtNextBtn">Next ▶</button>
+          <button class="btn btn-sm" id="wtCloseBtn">Close</button>
+        </div>
+      </div>
+
+      <!-- Visualizer + Global -->
+      <div class="viz-row">
+        <div class="viz-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;color:var(--text-1);font-weight:700;text-transform:uppercase;">Oscilloscope</span>
+            <button class="btn btn-sm" id="vizModeBtn">Mode: Wave</button>
+          </div>
+          <canvas id="scopeCanvas" width="600" height="80"></canvas>
+        </div>
+        <div class="module" style="justify-content:space-between;">
+          <div class="module-header"><span>Master</span></div>
+          <div class="knobs-row" id="mod-master"></div>
+        </div>
+      </div>
+
+      <!-- Synth Modules -->
+      <div class="modules-grid">
+        <!-- OSC 1 & Sub -->
+        <section class="module">
+          <div class="module-header"><span>Oscillator 1 & Sub</span></div>
+          <div class="select-row">
+            <label>Wave</label>
+            <select data-param="osc1Wave">
+              <option value="sawtooth">Sawtooth</option>
+              <option value="square">Square</option>
+              <option value="triangle">Triangle</option>
+              <option value="sine">Sine</option>
+            </select>
+          </div>
+          <div class="knobs-row" id="mod-osc1"></div>
+        </section>
+
+        <!-- OSC 2 -->
+        <section class="module">
+          <div class="module-header"><span>Oscillator 2</span></div>
+          <div class="select-row">
+            <label>Wave</label>
+            <select data-param="osc2Wave">
+              <option value="sawtooth">Sawtooth</option>
+              <option value="square">Square</option>
+              <option value="triangle">Triangle</option>
+              <option value="sine">Sine</option>
+            </select>
+          </div>
+          <div class="knobs-row" id="mod-osc2"></div>
+        </section>
+
+        <!-- Filter -->
+        <section class="module">
+          <div class="module-header"><span>Filter</span></div>
+          <div class="select-row">
+            <label>Type</label>
+            <select data-param="filterType">
+              <option value="lowpass">Lowpass</option>
+              <option value="bandpass">Bandpass</option>
+              <option value="highpass">Highpass</option>
+            </select>
+          </div>
+          <div class="knobs-row" id="mod-filter"></div>
+        </section>
+
+        <!-- Amp Envelope -->
+        <section class="module">
+          <div class="module-header"><span>Amp Envelope (ADSR)</span></div>
+          <div class="knobs-row" id="mod-ampEnv"></div>
+        </section>
+
+        <!-- Filter Envelope -->
+        <section class="module">
+          <div class="module-header"><span>Filter Envelope (ADSR)</span></div>
+          <div class="knobs-row" id="mod-filterEnv"></div>
+        </section>
+
+        <!-- LFO -->
+        <section class="module">
+          <div class="module-header"><span>LFO Modulation</span></div>
+          <div class="select-row">
+            <label>Target</label>
+            <select data-param="lfoTarget">
+              <option value="none">None</option>
+              <option value="filter">Filter Cutoff</option>
+              <option value="pitch">Osc Pitch</option>
+              <option value="amp">Amplitude</option>
+            </select>
+          </div>
+          <div class="select-row">
+            <label>Wave</label>
+            <select data-param="lfoWave">
+              <option value="sine">Sine</option>
+              <option value="triangle">Triangle</option>
+              <option value="square">Square</option>
+              <option value="sawtooth">Sawtooth</option>
+            </select>
+          </div>
+          <div class="knobs-row" id="mod-lfo"></div>
+        </section>
+
+        <!-- FX -->
+        <section class="module">
+          <div class="module-header"><span>Effects (Drive / Delay / Reverb)</span></div>
+          <div class="knobs-row" id="mod-fx"></div>
+        </section>
+      </div>
+
+      <!-- Keyboard -->
+      <section class="keyboard-card">
+        <div class="keyboard-header">
+          <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-1);">
+            Keyboard (Click or use QWERTY: A–L, W/E/T/Y/U/O/P)
+          </span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn btn-sm" id="octDownBtn">Oct -</button>
+            <span id="octaveLabel" style="font-family:var(--mono);font-size:12px;">C3</span>
+            <button class="btn btn-sm" id="octUpBtn">Oct +</button>
+          </div>
+        </div>
+        <div class="piano" id="piano"></div>
+      </section>
+    </main>
+
+    <!-- Right: Gemini AI Co-Pilot -->
+    <aside class="ai-pane">
+      <div class="ai-tabs">
+        <div class="ai-tab active" data-tab="chat">AI Co-Pilot</div>
+        <div class="ai-tab" data-tab="history">History (<span id="historyCount">0</span>)</div>
+      </div>
+
+      <!-- Chat Tab -->
+      <div class="tab-panel active" id="tab-chat">
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg assistant">
+            Welcome to <strong>coSynth</strong>! Connect your Google AI Studio Gemini API key (top right), then tell me any sound you want to design.<br><br>
+            I can inspect the synth, turn knobs in real time, play notes to audition the patch, analyze an uploaded audio sample to clone it, and walk you through every control I changed.
+          </div>
+        </div>
+
+        <div class="quick-prompts">
+          <button class="chip" data-prompt="Create a punchy 90s house bass and play a short groove">90s House Bass</button>
+          <button class="chip" data-prompt="Make a warm lush Blade Runner synthwave pad and play a chord">Lush Synth Pad</button>
+          <button class="chip" data-prompt="Create a squelchy acid 303 lead and play a riff">Acid 303 Lead</button>
+          <button class="chip" data-prompt="Make a dreamy bell pluck with delay and reverb">Dreamy Pluck</button>
+          <button class="chip" data-prompt="Walk me through what the current knobs are doing and how to make it brighter">Explain & Brighten</button>
+        </div>
+
+        <div class="chat-composer">
+          <div class="audio-upload-pill" id="audioPill">
+            <span id="audioPillText">audio.wav analyzed</span>
+            <button class="btn btn-sm" id="clearAudioBtn" style="padding:1px 6px;">✕</button>
+          </div>
+          <div class="composer-row">
+            <input type="file" id="audioUploadInput" accept="audio/*" hidden />
+            <button class="btn" id="uploadAudioBtn" title="Upload reference audio to clone">🎵</button>
+            <textarea id="chatInput" placeholder="Describe a sound (e.g. 'gritty dubstep wobble bass')..."></textarea>
+            <button class="btn btn-ai" id="sendBtn">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- History Tab -->
+      <div class="tab-panel" id="tab-history">
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h3>Google AI Studio — Gemini Connection</h3>
+    <div class="field">
+      <label for="apiKeyInput">Gemini API Key</label>
+      <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off" />
+      <span class="hint">Stored only in your browser's localStorage and sent directly to Google's Generative Language API.</span>
+    </div>
+    <div class="field">
+      <label for="modelSelect">Gemini Model</label>
+      <div style="display:flex;gap:6px;">
+        <select id="modelSelect" style="flex:1;">
+          <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast / Low cost)</option>
+          <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+          <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+          <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
+          <option value="custom">Custom model ID...</option>
+        </select>
+        <button class="btn btn-sm" id="fetchModelsBtn">Fetch Models</button>
+      </div>
+      <input type="text" id="customModelInput" placeholder="Enter custom model ID (e.g. gemini-3.8-flash)" style="display:none;margin-top:6px;" />
+      <span class="hint" id="modelsStatusHint">Click "Fetch Models" after entering your API key to load all models enabled on your account.</span>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+      <button class="btn" id="closeSettingsBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* =========================================================================
+     1. PARAMETER DEFINITIONS & FACTORY PRESETS
+     ========================================================================= */
+  const PARAM_DEFS = {
+    patchName:       { type: 'string', default: 'Init Saw', label: 'Patch Name' },
+    osc1Wave:        { type: 'enum', default: 'sawtooth', options: ['sawtooth','square','triangle','sine'], label: 'OSC 1 Wave' },
+    osc1Level:       { type: 'number', min: 0, max: 1, step: 0.01, default: 0.75, label: 'OSC 1 Lvl', module: 'osc1', fmt: v => Math.round(v*100)+'%' },
+    subLevel:        { type: 'number', min: 0, max: 1, step: 0.01, default: 0.2,  label: 'Sub (-1 Oct)', module: 'osc1', fmt: v => Math.round(v*100)+'%' },
+    noiseLevel:      { type: 'number', min: 0, max: 1, step: 0.01, default: 0.0,  label: 'Noise', module: 'osc1', fmt: v => Math.round(v*100)+'%' },
+
+    osc2Wave:        { type: 'enum', default: 'square', options: ['sawtooth','square','triangle','sine'], label: 'OSC 2 Wave' },
+    osc2Level:       { type: 'number', min: 0, max: 1, step: 0.01, default: 0.35, label: 'OSC 2 Lvl', module: 'osc2', fmt: v => Math.round(v*100)+'%' },
+    osc2Semi:        { type: 'number', min: -24, max: 24, step: 1, default: 0,    label: 'Semi', module: 'osc2', fmt: v => (v>0?'+':'')+Math.round(v)+'st' },
+    osc2Detune:      { type: 'number', min: -50, max: 50, step: 1, default: 9,    label: 'Detune', module: 'osc2', fmt: v => (v>0?'+':'')+Math.round(v)+'c' },
+
+    filterType:      { type: 'enum', default: 'lowpass', options: ['lowpass','bandpass','highpass'], label: 'Filter Type' },
+    filterCutoff:    { type: 'number', min: 40, max: 18000, step: 1, default: 2800, label: 'Cutoff', module: 'filter', log: true, fmt: v => v >= 1000 ? (v/1000).toFixed(1)+'kHz' : Math.round(v)+'Hz' },
+    filterResonance: { type: 'number', min: 0.1, max: 20, step: 0.1, default: 2.5, label: 'Resonance', module: 'filter', fmt: v => v.toFixed(1) },
+    filterEnvAmount: { type: 'number', min: -8000, max: 8000, step: 10, default: 2200, label: 'Env Amt', module: 'filter', fmt: v => (v>0?'+':'')+Math.round(v) },
+
+    ampAttack:       { type: 'number', min: 0.005, max: 3.0, step: 0.005, default: 0.015, label: 'Attack', module: 'ampEnv', fmt: v => v<1 ? Math.round(v*1000)+'ms' : v.toFixed(2)+'s' },
+    ampDecay:        { type: 'number', min: 0.02, max: 3.0, step: 0.01, default: 0.25, label: 'Decay', module: 'ampEnv', fmt: v => v<1 ? Math.round(v*1000)+'ms' : v.toFixed(2)+'s' },
+    ampSustain:      { type: 'number', min: 0, max: 1, step: 0.01, default: 0.7, label: 'Sustain', module: 'ampEnv', fmt: v => Math.round(v*100)+'%' },
+    ampRelease:      { type: 'number', min: 0.02, max: 4.0, step: 0.01, default: 0.35, label: 'Release', module: 'ampEnv', fmt: v => v<1 ? Math.round(v*1000)+'ms' : v.toFixed(2)+'s' },
+
+    filterAttack:    { type: 'number', min: 0.005, max: 3.0, step: 0.005, default: 0.01, label: 'Attack', module: 'filterEnv', fmt: v => v<1 ? Math.round(v*1000)+'ms' : v.toFixed(2)+'s' },
+    filterDecay:     { type: 'number', min: 0.02, max: 3.0, step: 0.01, default: 0.35, label: 'Decay', module: 'filterEnv', fmt: v => v<1 ? Math.round(v*1000)+'ms' : v.toFixed(2)+'s' },
+    filterSustain:   { type: 'number', min: 0, max: 1, step: 0.01, default: 0.2, label: 'Sustain', module: 'filterEnv', fmt: v => Math.round(v*100)+'%' },
+    filterRelease:   { type: 'number', min: 0.02, max: 4.0, step: 0.01, default: 0.4, label: 'Release', module: 'filterEnv', fmt: v => v<1 ? Math.round(v*1000)+'ms' : v.toFixed(2)+'s' },
+
+    lfoTarget:       { type: 'enum', default: 'none', options: ['none','filter','pitch','amp'], label: 'LFO Target' },
+    lfoWave:         { type: 'enum', default: 'sine', options: ['sine','triangle','square','sawtooth'], label: 'LFO Wave' },
+    lfoRate:         { type: 'number', min: 0.1, max: 20, step: 0.1, default: 3.5, label: 'Rate', module: 'lfo', fmt: v => v.toFixed(1)+'Hz' },
+    lfoDepth:        { type: 'number', min: 0, max: 1, step: 0.01, default: 0.3, label: 'Depth', module: 'lfo', fmt: v => Math.round(v*100)+'%' },
+
+    drive:           { type: 'number', min: 0, max: 1, step: 0.01, default: 0.08, label: 'Drive', module: 'fx', fmt: v => Math.round(v*100)+'%' },
+    delayMix:        { type: 'number', min: 0, max: 0.7, step: 0.01, default: 0.15, label: 'Delay Mix', module: 'fx', fmt: v => Math.round(v*100)+'%' },
+    delayTime:       { type: 'number', min: 0.05, max: 0.8, step: 0.01, default: 0.28, label: 'Delay Time', module: 'fx', fmt: v => Math.round(v*1000)+'ms' },
+    reverbMix:       { type: 'number', min: 0, max: 0.8, step: 0.01, default: 0.18, label: 'Reverb', module: 'fx', fmt: v => Math.round(v*100)+'%' },
+
+    masterVolume:    { type: 'number', min: 0, max: 1, step: 0.01, default: 0.75, label: 'Volume', module: 'master', fmt: v => Math.round(v*100)+'%' }
+  };
+
+  const PRESETS = {
+    'Init Saw': {},
+    '90s House Bass': {
+      patchName: '90s House Bass', osc1Wave: 'square', osc1Level: 0.85, subLevel: 0.7, noiseLevel: 0,
+      osc2Wave: 'sawtooth', osc2Level: 0.6, osc2Semi: 0, osc2Detune: 7,
+      filterType: 'lowpass', filterCutoff: 240, filterResonance: 4.5, filterEnvAmount: 3600,
+      ampAttack: 0.005, ampDecay: 0.22, ampSustain: 0.35, ampRelease: 0.12,
+      filterAttack: 0.005, filterDecay: 0.18, filterSustain: 0.05, filterRelease: 0.1,
+      lfoTarget: 'none', drive: 0.28, delayMix: 0.05, reverbMix: 0.08
+    },
+    'Lush Analog Pad': {
+      patchName: 'Lush Analog Pad', osc1Wave: 'sawtooth', osc1Level: 0.65, subLevel: 0.3, noiseLevel: 0.04,
+      osc2Wave: 'sawtooth', osc2Level: 0.65, osc2Semi: 0, osc2Detune: 14,
+      filterType: 'lowpass', filterCutoff: 1150, filterResonance: 2.0, filterEnvAmount: 1400,
+      ampAttack: 0.65, ampDecay: 0.9, ampSustain: 0.82, ampRelease: 1.5,
+      filterAttack: 0.8, filterDecay: 1.2, filterSustain: 0.45, filterRelease: 1.2,
+      lfoTarget: 'filter', lfoWave: 'sine', lfoRate: 0.6, lfoDepth: 0.22,
+      drive: 0.05, delayMix: 0.25, delayTime: 0.38, reverbMix: 0.52
+    },
+    'Acid 303 Squelch': {
+      patchName: 'Acid 303 Squelch', osc1Wave: 'sawtooth', osc1Level: 0.95, subLevel: 0.1, noiseLevel: 0,
+      osc2Wave: 'square', osc2Level: 0.0, osc2Semi: 0, osc2Detune: 0,
+      filterType: 'lowpass', filterCutoff: 320, filterResonance: 14.5, filterEnvAmount: 5500,
+      ampAttack: 0.005, ampDecay: 0.28, ampSustain: 0.15, ampRelease: 0.08,
+      filterAttack: 0.005, filterDecay: 0.24, filterSustain: 0.02, filterRelease: 0.08,
+      lfoTarget: 'none', drive: 0.55, delayMix: 0.22, delayTime: 0.22, reverbMix: 0.15
+    }
+  };
+
+  function getDefaultState() {
+    const s = {};
+    for (const [k, def] of Object.entries(PARAM_DEFS)) s[k] = def.default;
+    return s;
+  }
+
+  /* =========================================================================
+     2. STATE, UNDO/REDO, AI DIFF & HISTORY
+     ========================================================================= */
+  let state = getDefaultState();
+  let undoStack = [];
+  let redoStack = [];
+  let historyLog = [];
+  let pendingAiReview = null; // { beforeState, changedKeys }
+  let walkthroughSteps = [];
+  let walkthroughIdx = 0;
+
+  function cloneState(s = state) {
+    return JSON.parse(JSON.stringify(s));
+  }
+
+  function clampParam(key, val) {
+    const def = PARAM_DEFS[key];
+    if (!def) return undefined;
+    if (def.type === 'string') return String(val).slice(0, 40);
+    if (def.type === 'enum') return def.options.includes(val) ? val : def.default;
+    const num = Number(val);
+    if (Number.isNaN(num)) return def.default;
+    return Math.min(def.max, Math.max(def.min, num));
+  }
+
+  function applyStatePatch(patch, { source = 'human', label = '', recordUndo = true } = {}) {
+    const prev = cloneState(state);
+    const changes = [];
+    for (const [k, rawVal] of Object.entries(patch)) {
+      if (!(k in PARAM_DEFS)) continue;
+      const nextVal = clampParam(k, rawVal);
+      if (state[k] !== nextVal) {
+        changes.push({ key: k, from: state[k], to: nextVal });
+        state[k] = nextVal;
+      }
+    }
+    if (!changes.length) return [];
+
+    if (recordUndo) {
+      undoStack.push({ state: prev, label: label || `${source} edit` });
+      if (undoStack.length > 50) undoStack.shift();
+      redoStack = [];
+    }
+
+    if (source === 'ai') {
+      const baseBefore = pendingAiReview ? pendingAiReview.beforeState : prev;
+      const keySet = new Set(pendingAiReview ? pendingAiReview.changedKeys : []);
+      changes.forEach(c => { if (c.key !== 'patchName') keySet.add(c.key); });
+      pendingAiReview = { beforeState: baseBefore, changedKeys: Array.from(keySet) };
+    }
+
+    addHistoryEntry({
+      source,
+      title: label || (source === 'ai' ? 'AI adjusted parameters' : 'Manual tweak'),
+      changes
+    });
+
+    syncUIFromState();
+    updateAudioEngineParams();
+    updateUndoButtons();
+    return changes;
+  }
+
+  function undo() {
+    if (!undoStack.length) return;
+    const snap = undoStack.pop();
+    redoStack.push({ state: cloneState(state), label: snap.label });
+    state = cloneState(snap.state);
+    pendingAiReview = null;
+    syncUIFromState();
+    updateAudioEngineParams();
+    updateUndoButtons();
+  }
+
+  function redo() {
+    if (!redoStack.length) return;
+    const snap = redoStack.pop();
+    undoStack.push({ state: cloneState(state), label: snap.label });
+    state = cloneState(snap.state);
+    syncUIFromState();
+    updateAudioEngineParams();
+    updateUndoButtons();
+  }
+
+  function addHistoryEntry(entry) {
+    historyLog.unshift({ ...entry, time: new Date().toLocaleTimeString() });
+    if (historyLog.length > 80) historyLog.pop();
+    document.getElementById('historyCount').textContent = historyLog.length;
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const el = document.getElementById('historyList');
+    el.innerHTML = '';
+    for (const item of historyLog) {
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      const badgeCls = item.source === 'ai' ? 'badge-ai' : (item.source === 'play' ? 'badge-play' : 'badge-human');
+      const summary = item.changes
+        ? item.changes.slice(0, 6).map(c => `${c.key}: ${formatVal(c.key, c.from)} → ${formatVal(c.key, c.to)}`).join(', ')
+          + (item.changes.length > 6 ? ` (+${item.changes.length - 6} more)` : '')
+        : (item.detail || '');
+      div.innerHTML = `
+        <div class="history-item-head">
+          <span class="badge ${badgeCls}">${item.source}</span>
+          <span style="color:var(--text-2);font-family:var(--mono);">${item.time}</span>
+        </div>
+        <div style="font-weight:600;">${escapeHtml(item.title)}</div>
+        <div style="font-size:11px;color:var(--text-1);font-family:var(--mono);">${escapeHtml(summary)}</div>
+      `;
+      el.appendChild(div);
+    }
+  }
+
+  function updateUndoButtons() {
+    document.getElementById('undoBtn').disabled = undoStack.length === 0;
+    document.getElementById('redoBtn').disabled = redoStack.length === 0;
+    const bar = document.getElementById('aiReviewBar');
+    if (pendingAiReview && pendingAiReview.changedKeys.length > 0) {
+      bar.classList.add('visible');
+      document.getElementById('aiDiffCount').textContent = pendingAiReview.changedKeys.length;
+    } else {
+      bar.classList.remove('visible');
+    }
+  }
+
+  function formatVal(key, val) {
+    const def = PARAM_DEFS[key];
+    if (!def) return String(val);
+    if (def.fmt) return def.fmt(Number(val));
+    return String(val);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  /* =========================================================================
+     3. WEB AUDIO API SUBTRACTIVE SYNTH ENGINE
+     ========================================================================= */
+  let audioCtx = null;
+  let masterInput, waveShaper, dryGain, delayNode, delayFeedback, delayWetGain;
+  let reverbNode, reverbDry, reverbWet, analyser, masterGain, noiseBuffer;
+  let globalLfo, globalLfoGain;
+  const activeVoices = new Map(); // midiNote -> voiceObj
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+
+      masterInput = audioCtx.createGain();
+      waveShaper = audioCtx.createWaveShaper();
+      dryGain = audioCtx.createGain();
+      delayNode = audioCtx.createDelay(1.5);
+      delayFeedback = audioCtx.createGain();
+      delayWetGain = audioCtx.createGain();
+      reverbNode = audioCtx.createConvolver();
+      reverbDry = audioCtx.createGain();
+      reverbWet = audioCtx.createGain();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      masterGain = audioCtx.createGain();
+
+      // Noise buffer
+      noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+      const nd = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+      // Impulse response for algorithmic reverb
+      const irLen = audioCtx.sampleRate * 2.2;
+      const irBuf = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = irBuf.getChannelData(ch);
+        for (let i = 0; i < irLen; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.6);
+        }
+      }
+      reverbNode.buffer = irBuf;
+
+      // Global LFO
+      globalLfo = audioCtx.createOscillator();
+      globalLfoGain = audioCtx.createGain();
+      globalLfo.connect(globalLfoGain);
+      globalLfo.start();
+
+      // Routing: masterInput -> waveShaper -> (dry + delay) -> (reverbDry + reverbWet) -> analyser -> masterGain -> out
+      masterInput.connect(waveShaper);
+      waveShaper.connect(dryGain);
+      waveShaper.connect(delayNode);
+      delayNode.connect(delayFeedback);
+      delayFeedback.connect(delayNode);
+      delayNode.connect(delayWetGain);
+
+      dryGain.connect(reverbDry);
+      delayWetGain.connect(reverbDry);
+      dryGain.connect(reverbNode);
+      delayWetGain.connect(reverbNode);
+      reverbNode.connect(reverbWet);
+
+      reverbDry.connect(analyser);
+      reverbWet.connect(analyser);
+      analyser.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      updateAudioEngineParams();
+      startScopeLoop();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function makeDistortionCurve(amount) {
+    const k = amount * 120;
+    const n = 256;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; ++i) {
+      const x = (i * 2) / n - 1;
+      curve[i] = k === 0 ? x : ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+    }
+    return curve;
+  }
+
+  function updateAudioEngineParams() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    waveShaper.curve = makeDistortionCurve(state.drive);
+    delayNode.delayTime.setTargetAtTime(state.delayTime, now, 0.02);
+    delayFeedback.gain.setTargetAtTime(0.38, now, 0.02);
+    delayWetGain.gain.setTargetAtTime(state.delayMix, now, 0.02);
+    dryGain.gain.setTargetAtTime(1 - state.delayMix * 0.4, now, 0.02);
+    reverbWet.gain.setTargetAtTime(state.reverbMix, now, 0.02);
+    reverbDry.gain.setTargetAtTime(1 - state.reverbMix * 0.45, now, 0.02);
+    masterGain.gain.setTargetAtTime(state.masterVolume * 0.55, now, 0.02);
+
+    globalLfo.type = state.lfoWave;
+    globalLfo.frequency.setTargetAtTime(state.lfoRate, now, 0.02);
+    let lfoScale = 0;
+    if (state.lfoTarget === 'filter') lfoScale = state.lfoDepth * 2400;
+    else if (state.lfoTarget === 'pitch') lfoScale = state.lfoDepth * 120;
+    else if (state.lfoTarget === 'amp') lfoScale = state.lfoDepth * 0.35;
+    globalLfoGain.gain.setTargetAtTime(lfoScale, now, 0.02);
+
+    for (const v of activeVoices.values()) {
+      v.osc1.type = state.osc1Wave;
+      v.osc1Gain.gain.setTargetAtTime(state.osc1Level, now, 0.02);
+      v.subGain.gain.setTargetAtTime(state.subLevel, now, 0.02);
+      v.noiseGain.gain.setTargetAtTime(state.noiseLevel, now, 0.02);
+      v.osc2.type = state.osc2Wave;
+      v.osc2Gain.gain.setTargetAtTime(state.osc2Level, now, 0.02);
+      v.osc2.frequency.setTargetAtTime(midiToFreq(v.midi + state.osc2Semi), now, 0.01);
+      v.osc2.detune.setTargetAtTime(state.osc2Detune, now, 0.01);
+      v.filter.type = state.filterType;
+      v.filter.Q.setTargetAtTime(state.filterResonance, now, 0.02);
+    }
+  }
+
+  function midiToFreq(m) {
+    return 440 * Math.pow(2, (m - 69) / 12);
+  }
+
+  function noteOn(midi, velocity = 0.85, isAi = false) {
+    ensureAudio();
+    if (activeVoices.has(midi)) noteOff(midi, true);
+
+    const now = audioCtx.currentTime;
+    const freq = midiToFreq(midi);
+
+    const osc1 = audioCtx.createOscillator();
+    osc1.type = state.osc1Wave;
+    osc1.frequency.setValueAtTime(freq, now);
+    const osc1Gain = audioCtx.createGain();
+    osc1Gain.gain.setValueAtTime(state.osc1Level, now);
+
+    const subOsc = audioCtx.createOscillator();
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(freq / 2, now);
+    const subGain = audioCtx.createGain();
+    subGain.gain.setValueAtTime(state.subLevel, now);
+
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = state.osc2Wave;
+    osc2.frequency.setValueAtTime(midiToFreq(midi + state.osc2Semi), now);
+    osc2.detune.setValueAtTime(state.osc2Detune, now);
+    const osc2Gain = audioCtx.createGain();
+    osc2Gain.gain.setValueAtTime(state.osc2Level, now);
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    noise.loop = true;
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(state.noiseLevel, now);
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = state.filterType;
+    filter.Q.setValueAtTime(state.filterResonance, now);
+    const baseCut = state.filterCutoff;
+    const peakCut = Math.min(19500, Math.max(30, baseCut + state.filterEnvAmount));
+    const sustCut = Math.min(19500, Math.max(30, baseCut + state.filterEnvAmount * state.filterSustain));
+    filter.frequency.setValueAtTime(baseCut, now);
+    filter.frequency.linearRampToValueAtTime(peakCut, now + state.filterAttack);
+    filter.frequency.linearRampToValueAtTime(sustCut, now + state.filterAttack + state.filterDecay);
+
+    const amp = audioCtx.createGain();
+    amp.gain.setValueAtTime(0.0001, now);
+    amp.gain.linearRampToValueAtTime(velocity, now + state.ampAttack);
+    amp.gain.linearRampToValueAtTime(Math.max(0.0001, velocity * state.ampSustain), now + state.ampAttack + state.ampDecay);
+
+    if (state.lfoTarget === 'filter') globalLfoGain.connect(filter.detune);
+    else if (state.lfoTarget === 'pitch') {
+      globalLfoGain.connect(osc1.detune);
+      globalLfoGain.connect(osc2.detune);
+    } else if (state.lfoTarget === 'amp') {
+      globalLfoGain.connect(amp.gain);
+    }
+
+    osc1.connect(osc1Gain).connect(filter);
+    subOsc.connect(subGain).connect(filter);
+    osc2.connect(osc2Gain).connect(filter);
+    noise.connect(noiseGain).connect(filter);
+    filter.connect(amp).connect(masterInput);
+
+    osc1.start(now);
+    subOsc.start(now);
+    osc2.start(now);
+    noise.start(now);
+
+    activeVoices.set(midi, { midi, osc1, osc1Gain, subOsc, subGain, osc2, osc2Gain, noise, noiseGain, filter, amp });
+    highlightPianoKey(midi, true, isAi);
+  }
+
+  function noteOff(midi, immediate = false) {
+    const v = activeVoices.get(midi);
+    if (!v || !audioCtx) return;
+    activeVoices.delete(midi);
+    highlightPianoKey(midi, false);
+
+    const now = audioCtx.currentTime;
+    const rel = immediate ? 0.015 : state.ampRelease;
+    v.amp.gain.cancelScheduledValues(now);
+    v.amp.gain.setValueAtTime(Math.max(0.0001, v.amp.gain.value), now);
+    v.amp.gain.exponentialRampToValueAtTime(0.0001, now + rel);
+
+    v.filter.frequency.cancelScheduledValues(now);
+    v.filter.frequency.setValueAtTime(Math.max(30, v.filter.frequency.value), now);
+    v.filter.frequency.linearRampToValueAtTime(state.filterCutoff, now + state.filterRelease);
+
+    const stopAt = now + rel + 0.03;
+    setTimeout(() => {
+      try {
+        v.osc1.stop(); v.subOsc.stop(); v.osc2.stop(); v.noise.stop();
+        v.osc1.disconnect(); v.amp.disconnect();
+      } catch {}
+    }, (rel + 0.06) * 1000);
+  }
+
+  let scheduledTimers = [];
+  function panicAll() {
+    scheduledTimers.forEach(t => clearTimeout(t));
+    scheduledTimers = [];
+    for (const m of Array.from(activeVoices.keys())) noteOff(m, true);
+  }
+
+  const NOTE_MAP = { C:0, 'C#':1, Db:1, D:2, 'D#':3, Eb:3, E:4, F:5, 'F#':6, Gb:6, G:7, 'G#':8, Ab:8, A:9, 'A#':10, Bb:10, B:11 };
+  function noteNameToMidi(n) {
+    if (typeof n === 'number') return n;
+    const m = /^([A-Ga-g][#b]?)(-?\d)$/.exec(String(n).trim());
+    if (!m) return 60;
+    const pc = m[1][0].toUpperCase() + (m[1][1] || '');
+    return (parseInt(m[2], 10) + 1) * 12 + (NOTE_MAP[pc] ?? 0);
+  }
+
+  function playNoteEvents(events, sourceLabel = 'AI played sequence') {
+    ensureAudio();
+    if (!Array.isArray(events) || !events.length) return;
+    addHistoryEntry({ source: 'play', title: sourceLabel, detail: `${events.length} note events` });
+    for (const ev of events) {
+      const midi = noteNameToMidi(ev.note ?? 'C3');
+      const startMs = Math.max(0, (ev.time ?? 0) * 1000);
+      const durMs = Math.max(40, (ev.duration ?? 0.35) * 1000);
+      const vel = Math.min(1, Math.max(0.1, ev.velocity ?? 0.85));
+      scheduledTimers.push(setTimeout(() => noteOn(midi, vel, true), startMs));
+      scheduledTimers.push(setTimeout(() => noteOff(midi), startMs + durMs));
+    }
+  }
+
+  /* =========================================================================
+     4. VISUALIZER (OSCILLOSCOPE / SPECTRUM)
+     ========================================================================= */
+  let vizMode = 'wave';
+  document.getElementById('vizModeBtn').addEventListener('click', (e) => {
+    vizMode = vizMode === 'wave' ? 'spectrum' : 'wave';
+    e.target.textContent = `Mode: ${vizMode === 'wave' ? 'Wave' : 'Spectrum'}`;
+  });
+
+  function startScopeLoop() {
+    const canvas = document.getElementById('scopeCanvas');
+    const ctx = canvas.getContext('2d');
+    const buf = new Uint8Array(analyser.frequencyBinCount);
+
+    function draw() {
+      requestAnimationFrame(draw);
+      ctx.fillStyle = '#07090d';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#38bdf8';
+
+      if (vizMode === 'wave') {
+        analyser.getByteTimeDomainData(buf);
+        ctx.beginPath();
+        const slice = canvas.width / buf.length;
+        for (let i = 0; i < buf.length; i++) {
+          const y = (buf[i] / 128.0) * (canvas.height / 2);
+          if (i === 0) ctx.moveTo(0, y);
+          else ctx.lineTo(i * slice, y);
+        }
+        ctx.stroke();
+      } else {
+        analyser.getByteFrequencyData(buf);
+        const bars = 64;
+        const step = Math.floor(buf.length / 2 / bars);
+        const w = canvas.width / bars;
+        for (let i = 0; i < bars; i++) {
+          const v = buf[i * step] / 255;
+          const h = v * canvas.height;
+          ctx.fillStyle = `hsl(${195 + v * 90}, 85%, 60%)`;
+          ctx.fillRect(i * w, canvas.height - h, w - 2, h);
+        }
+      }
+    }
+    draw();
+  }
+
+  /* =========================================================================
+     5. ROTARY KNOBS & PIANO UI
+     ========================================================================= */
+  const knobEls = {};
+
+  function valToNorm(key, val) {
+    const def = PARAM_DEFS[key];
+    if (def.log) {
+      return (Math.log(val / def.min)) / Math.log(def.max / def.min);
+    }
+    return (val - def.min) / (def.max - def.min);
+  }
+
+  function normToVal(key, norm) {
+    const def = PARAM_DEFS[key];
+    const n = Math.min(1, Math.max(0, norm));
+    let v = def.log
+      ? def.min * Math.pow(def.max / def.min, n)
+      : def.min + n * (def.max - def.min);
+    if (def.step) v = Math.round(v / def.step) * def.step;
+    return Math.min(def.max, Math.max(def.min, Number(v.toFixed(4))));
+  }
+
+  function buildKnobs() {
+    for (const [key, def] of Object.entries(PARAM_DEFS)) {
+      if (def.type !== 'number' || !def.module) continue;
+      const container = document.getElementById(`mod-${def.module}`);
+      if (!container) continue;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'knob-wrap';
+      wrap.dataset.param = key;
+      wrap.innerHTML = `
+        <svg class="knob-svg" viewBox="0 0 60 60">
+          <path class="arc-bg" fill="none" stroke="#242c3f" stroke-width="5" stroke-linecap="round" d="M 13 47 A 23 23 0 1 1 47 47" />
+          <path class="arc-val" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-dasharray="109" stroke-dashoffset="54" d="M 13 47 A 23 23 0 1 1 47 47" />
+          <circle cx="30" cy="30" r="16" fill="#1b2130" stroke="#334155" stroke-width="1.5" />
+          <line class="needle" x1="30" y1="30" x2="30" y2="17" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+        <div class="knob-label">${def.label}</div>
+        <div class="knob-val"></div>
+      `;
+
+      const svg = wrap.querySelector('svg');
+      let startY = 0, startNorm = 0;
+
+      const onMove = (e) => {
+        const y = e.touches ? e.touches[0].clientY : e.clientY;
+        const delta = (startY - y) / 140;
+        const newVal = normToVal(key, startNorm + delta);
+        applyStatePatch({ [key]: newVal }, { source: 'human', label: `Tweaked ${def.label}`, recordUndo: false });
+      };
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onUp);
+      };
+
+      svg.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        undoStack.push({ state: cloneState(state), label: `Tweaked ${def.label}` });
+        if (undoStack.length > 50) undoStack.shift();
+        redoStack = [];
+        startY = e.clientY;
+        startNorm = valToNorm(key, state[key]);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+
+      svg.addEventListener('touchstart', (e) => {
+        startY = e.touches[0].clientY;
+        startNorm = valToNorm(key, state[key]);
+        window.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onUp);
+      });
+
+      svg.addEventListener('dblclick', () => {
+        applyStatePatch({ [key]: def.default }, { source: 'human', label: `Reset ${def.label}` });
+      });
+
+      container.appendChild(wrap);
+      knobEls[key] = wrap;
+    }
+
+    document.querySelectorAll('select[data-param]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const k = sel.dataset.param;
+        applyStatePatch({ [k]: sel.value }, { source: 'human', label: `Changed ${k}` });
+      });
+    });
+
+    document.getElementById('patchNameInput').addEventListener('change', (e) => {
+      applyStatePatch({ patchName: e.target.value }, { source: 'human', label: 'Renamed patch' });
+    });
+  }
+
+  function syncUIFromState() {
+    document.getElementById('patchNameInput').value = state.patchName;
+    document.querySelectorAll('select[data-param]').forEach(sel => {
+      sel.value = state[sel.dataset.param];
+    });
+
+    const wtParam = walkthroughSteps[walkthroughIdx]?.param;
+
+    for (const [key, wrap] of Object.entries(knobEls)) {
+      const val = state[key];
+      const norm = valToNorm(key, val);
+      const angle = -135 + norm * 270;
+      const needle = wrap.querySelector('.needle');
+      needle.setAttribute('transform', `rotate(${angle} 30 30)`);
+      const arc = wrap.querySelector('.arc-val');
+      arc.setAttribute('stroke-dashoffset', String(109 * (1 - norm)));
+      wrap.querySelector('.knob-val').textContent = formatVal(key, val);
+
+      const existingBadge = wrap.querySelector('.knob-diff-tag');
+      if (existingBadge) existingBadge.remove();
+
+      const isChanged = pendingAiReview && pendingAiReview.changedKeys.includes(key);
+      wrap.classList.toggle('ai-changed', Boolean(isChanged));
+      if (isChanged) {
+        const oldVal = pendingAiReview.beforeState[key];
+        const tag = document.createElement('span');
+        tag.className = 'knob-diff-tag';
+        tag.textContent = `${formatVal(key, oldVal)}→`;
+        wrap.appendChild(tag);
+      }
+
+      wrap.classList.toggle('walkthrough-active', wtParam === key);
+    }
+  }
+
+  // Piano UI
+  let baseOctave = 3; // C3 = midi 48
+  const pianoKeyEls = new Map();
+
+  function buildPiano() {
+    const piano = document.getElementById('piano');
+    piano.innerHTML = '';
+    pianoKeyEls.clear();
+    document.getElementById('octaveLabel').textContent = `C${baseOctave}`;
+
+    const startMidi = (baseOctave + 1) * 12;
+    const whiteIndices = [0, 2, 4, 5, 7, 9, 11];
+    const names = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const totalKeys = 25; // 2 octaves + C
+    let whiteCount = 0;
+
+    for (let i = 0; i < totalKeys; i++) {
+      const midi = startMidi + i;
+      const pc = i % 12;
+      const oct = Math.floor(midi / 12) - 1;
+      const label = names[pc] + oct;
+      if (whiteIndices.includes(pc)) {
+        const k = document.createElement('div');
+        k.className = 'key-white';
+        k.textContent = pc === 0 ? label : '';
+        attachKeyEvents(k, midi);
+        piano.appendChild(k);
+        pianoKeyEls.set(midi, k);
+        whiteCount++;
+      }
+    }
+
+    // Position black keys over white keys
+    const whiteWidthPct = 100 / whiteCount;
+    let wIdx = 0;
+    for (let i = 0; i < totalKeys; i++) {
+      const midi = startMidi + i;
+      const pc = i % 12;
+      if (whiteIndices.includes(pc)) {
+        wIdx++;
+      } else {
+        const k = document.createElement('div');
+        k.className = 'key-black';
+        k.style.left = `calc(${wIdx * whiteWidthPct}% - 11px)`;
+        attachKeyEvents(k, midi);
+        piano.appendChild(k);
+        pianoKeyEls.set(midi, k);
+      }
+    }
+  }
+
+  function attachKeyEvents(el, midi) {
+    el.addEventListener('mousedown', (e) => { e.preventDefault(); noteOn(midi, 0.85, false); });
+    el.addEventListener('mouseup', () => noteOff(midi));
+    el.addEventListener('mouseleave', () => { if (activeVoices.has(midi)) noteOff(midi); });
+    el.addEventListener('touchstart', (e) => { e.preventDefault(); noteOn(midi, 0.85, false); });
+    el.addEventListener('touchend', () => noteOff(midi));
+  }
+
+  function highlightPianoKey(midi, on, isAi = false) {
+    const el = pianoKeyEls.get(midi);
+    if (!el) return;
+    el.classList.toggle('active', on && !isAi);
+    el.classList.toggle('ai-playing', on && isAi);
+  }
+
+  const QWERTY_MAP = { a:0, w:1, s:2, e:3, d:4, f:5, t:6, g:7, y:8, h:9, u:10, j:11, k:12, o:13, l:14, p:15 };
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+    const offset = QWERTY_MAP[e.key.toLowerCase()];
+    if (offset !== undefined) noteOn((baseOctave + 1) * 12 + offset, 0.85, false);
+  });
+  window.addEventListener('keyup', (e) => {
+    const offset = QWERTY_MAP[e.key.toLowerCase()];
+    if (offset !== undefined) noteOff((baseOctave + 1) * 12 + offset);
+  });
+
+  /* =========================================================================
+     6. AUDIO SAMPLE DSP ANALYZER (FOR SOUND CLONING)
+     ========================================================================= */
+  let analyzedAudioProfile = null;
+
+  async function analyzeAudioFile(file) {
+    ensureAudio();
+    const arrBuf = await file.arrayBuffer();
+    const decoded = await audioCtx.decodeAudioData(arrBuf);
+    const data = decoded.getChannelData(0);
+    const sr = decoded.sampleRate;
+
+    // 1. Envelope (Attack / Decay / Sustain) in 10ms RMS windows
+    const win = Math.floor(sr * 0.01);
+    const rmsList = [];
+    for (let i = 0; i < data.length; i += win) {
+      let sum = 0;
+      const end = Math.min(data.length, i + win);
+      for (let j = i; j < end; j++) sum += data[j] * data[j];
+      rmsList.push(Math.sqrt(sum / (end - i)));
+    }
+    const peakRms = Math.max(...rmsList, 0.0001);
+    const peakIdx = rmsList.indexOf(peakRms);
+    const attackSec = Number((peakIdx * 0.01).toFixed(3));
+    const tailRms = rmsList.slice(Math.floor(rmsList.length * 0.55), Math.floor(rmsList.length * 0.85));
+    const avgTail = tailRms.length ? tailRms.reduce((a, b) => a + b, 0) / tailRms.length : 0;
+    const sustainRatio = Number(Math.min(1, avgTail / peakRms).toFixed(2));
+
+    // 2. Spectral brightness (Zero-Crossing Rate & FFT centroid estimate via OfflineAudioContext)
+    let zcr = 0;
+    const sampleSlice = data.slice(Math.min(data.length - 1, peakIdx * win), Math.min(data.length, peakIdx * win + 8192));
+    for (let i = 1; i < sampleSlice.length; i++) {
+      if ((sampleSlice[i - 1] >= 0 && sampleSlice[i] < 0) || (sampleSlice[i - 1] < 0 && sampleSlice[i] >= 0)) zcr++;
+    }
+    const approxZcrHz = Math.round((zcr / 2) / (sampleSlice.length / sr));
+
+    // 3. Autocorrelation fundamental pitch estimate
+    let bestLag = 0, bestCorr = 0;
+    const minLag = Math.floor(sr / 1000), maxLag = Math.floor(sr / 45);
+    const frame = sampleSlice.slice(0, Math.min(sampleSlice.length, 2048));
+    for (let lag = minLag; lag < Math.min(maxLag, frame.length / 2); lag++) {
+      let corr = 0;
+      for (let i = 0; i < frame.length - lag; i++) corr += frame[i] * frame[i + lag];
+      if (corr > bestCorr) { bestCorr = corr; bestLag = lag; }
+    }
+    const estPitchHz = bestLag ? Math.round(sr / bestLag) : 110;
+
+    analyzedAudioProfile = {
+      fileName: file.name,
+      durationSec: Number(decoded.duration.toFixed(2)),
+      estimatedFundamentalHz: estPitchHz,
+      brightnessEstimateHz: approxZcrHz,
+      brightnessCharacter: approxZcrHz > 1800 ? 'bright/harmonic-rich' : (approxZcrHz > 500 ? 'warm/mid-focused' : 'dark/subby'),
+      attackSec,
+      sustainRatio,
+      envelopeCharacter: attackSec < 0.04 ? (sustainRatio < 0.35 ? 'plucky/percussive' : 'punchy') : 'slow-pad/swell'
+    };
+
+    document.getElementById('audioPillText').textContent = `${file.name} (${estPitchHz}Hz, ${analyzedAudioProfile.envelopeCharacter})`;
+    document.getElementById('audioPill').classList.add('visible');
+  }
+
+  /* =========================================================================
+     7. GEMINI AI STUDIO INTEGRATION + FUNCTION CALLING
+     ========================================================================= */
+  const GEMINI_TOOLS = [{
+    functionDeclarations: [
+      {
+        name: 'get_synth_state',
+        description: 'Reads all current synthesizer knob values, oscillator waveforms, filter, envelopes, LFO, and effects.',
+        parameters: { type: 'object', properties: {} }
+      },
+      {
+        name: 'set_synth_parameters',
+        description: 'Updates one or more synthesizer parameters to shape the sound. Call this whenever designing, tweaking, or cloning a sound.',
+        parameters: {
+          type: 'object',
+          properties: {
+            patchName: { type: 'string', description: 'Descriptive name for this patch' },
+            osc1Wave: { type: 'string', enum: ['sawtooth','square','triangle','sine'] },
+            osc1Level: { type: 'number', description: '0 to 1' },
+            subLevel: { type: 'number', description: '0 to 1 (sub-oscillator -1 octave)' },
+            noiseLevel: { type: 'number', description: '0 to 1' },
+            osc2Wave: { type: 'string', enum: ['sawtooth','square','triangle','sine'] },
+            osc2Level: { type: 'number', description: '0 to 1' },
+            osc2Semi: { type: 'number', description: '-24 to 24 semitones' },
+            osc2Detune: { type: 'number', description: '-50 to 50 cents' },
+            filterType: { type: 'string', enum: ['lowpass','bandpass','highpass'] },
+            filterCutoff: { type: 'number', description: '40 to 18000 Hz' },
+            filterResonance: { type: 'number', description: '0.1 to 20 Q' },
+            filterEnvAmount: { type: 'number', description: '-8000 to 8000 Hz' },
+            ampAttack: { type: 'number', description: '0.005 to 3.0 sec' },
+            ampDecay: { type: 'number', description: '0.02 to 3.0 sec' },
+            ampSustain: { type: 'number', description: '0 to 1' },
+            ampRelease: { type: 'number', description: '0.02 to 4.0 sec' },
+            filterAttack: { type: 'number', description: '0.005 to 3.0 sec' },
+            filterDecay: { type: 'number', description: '0.02 to 3.0 sec' },
+            filterSustain: { type: 'number', description: '0 to 1' },
+            filterRelease: { type: 'number', description: '0.02 to 4.0 sec' },
+            lfoTarget: { type: 'string', enum: ['none','filter','pitch','amp'] },
+            lfoWave: { type: 'string', enum: ['sine','triangle','square','sawtooth'] },
+            lfoRate: { type: 'number', description: '0.1 to 20 Hz' },
+            lfoDepth: { type: 'number', description: '0 to 1' },
+            drive: { type: 'number', description: '0 to 1' },
+            delayMix: { type: 'number', description: '0 to 0.7' },
+            delayTime: { type: 'number', description: '0.05 to 0.8 sec' },
+            reverbMix: { type: 'number', description: '0 to 0.8' },
+            masterVolume: { type: 'number', description: '0 to 1' }
+          }
+        }
+      },
+      {
+        name: 'play_notes',
+        description: 'Plays a note, chord, bassline, or melody on the synthesizer so the user can hear the patch.',
+        parameters: {
+          type: 'object',
+          properties: {
+            events: {
+              type: 'array',
+              description: 'Sequence of note events',
+              items: {
+                type: 'object',
+                properties: {
+                  note: { type: 'string', description: 'Note name like C2, F#3, A4' },
+                  time: { type: 'number', description: 'Start time in seconds from 0' },
+                  duration: { type: 'number', description: 'Duration in seconds' },
+                  velocity: { type: 'number', description: '0.1 to 1.0' }
+                },
+                required: ['note','time','duration']
+              }
+            }
+          },
+          required: ['events']
+        }
+      },
+      {
+        name: 'highlight_controls',
+        description: 'Starts a step-by-step interactive walkthrough highlighting specific knobs in the UI and explaining what each change does.',
+        parameters: {
+          type: 'object',
+          properties: {
+            steps: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  param: { type: 'string', description: 'Exact parameter key such as filterCutoff, ampAttack, drive' },
+                  explanation: { type: 'string', description: 'Short educational explanation for the user' }
+                },
+                required: ['param','explanation']
+              }
+            }
+          },
+          required: ['steps']
+        }
+      },
+      {
+        name: 'get_uploaded_audio_analysis',
+        description: 'Returns acoustic DSP measurements of an audio sample uploaded by the user so you can clone/recreate it on the synth.',
+        parameters: { type: 'object', properties: {} }
+      }
+    ]
+  }];
+
+  const SYSTEM_INSTRUCTION = `You are coSynth, an expert sound designer and interactive music producer built inside a browser subtractive synthesizer.
+When the user asks you to create, modify, explain, or clone a sound:
+1. Inspect current synth parameters with get_synth_state if helpful.
+2. Call set_synth_parameters with musical, accurate values for oscillators, filter, envelopes, LFO, and FX.
+3. Call play_notes with an expressive bassline, chord, or riff in an appropriate octave (e.g. C2-G2 for bass, C3-E4 for pads/leads) so the user immediately hears the result.
+4. When the user asks to learn, explain, or see what changed, call highlight_controls with 3-6 key parameters and concise tips.
+5. If an audio sample is mentioned or attached, call get_uploaded_audio_analysis and match its envelope, brightness, and pitch character.
+Keep text replies concise, friendly, and practical.`;
+
+  let geminiHistory = [];
+
+  function executeToolCall(name, args = {}) {
+    if (name === 'get_synth_state') {
+      return { synthState: state };
+    }
+    if (name === 'set_synth_parameters') {
+      const changes = applyStatePatch(args, { source: 'ai', label: args.patchName ? `AI Patch: ${args.patchName}` : 'AI sound design' });
+      return { updatedCount: changes.length, patchName: state.patchName, updatedParameters: changes };
+    }
+    if (name === 'play_notes') {
+      playNoteEvents(args.events || [], `AI played ${state.patchName}`);
+      return { playedEvents: (args.events || []).length };
+    }
+    if (name === 'highlight_controls') {
+      startWalkthrough(args.steps || []);
+      return { highlightedSteps: (args.steps || []).length };
+    }
+    if (name === 'get_uploaded_audio_analysis') {
+      return analyzedAudioProfile
+        ? { available: true, analysis: analyzedAudioProfile }
+        : { available: false, message: 'No audio file uploaded yet.' };
+    }
+    return { error: `Unknown tool: ${name}` };
+  }
+
+  function startWalkthrough(steps) {
+    walkthroughSteps = (steps || []).filter(s => s.param in PARAM_DEFS);
+    walkthroughIdx = 0;
+    renderWalkthrough();
+  }
+
+  function renderWalkthrough() {
+    const bar = document.getElementById('walkthroughBar');
+    if (!walkthroughSteps.length) {
+      bar.classList.remove('visible');
+      syncUIFromState();
+      return;
+    }
+    bar.classList.add('visible');
+    const step = walkthroughSteps[walkthroughIdx];
+    const def = PARAM_DEFS[step.param];
+    document.getElementById('wtStepTitle').textContent =
+      `Walkthrough ${walkthroughIdx + 1}/${walkthroughSteps.length}: ${def?.label || step.param} (${formatVal(step.param, state[step.param])})`;
+    document.getElementById('wtStepDesc').textContent = step.explanation;
+    document.getElementById('wtPrevBtn').disabled = walkthroughIdx === 0;
+    document.getElementById('wtNextBtn').disabled = walkthroughIdx >= walkthroughSteps.length - 1;
+    syncUIFromState();
+  }
+
+  function getSettings() {
+    return {
+      apiKey: localStorage.getItem('cosynth_gemini_key') || '',
+      model: localStorage.getItem('cosynth_gemini_model') || 'gemini-3.8-flash'
+    };
+  }
+
+  function appendMessage(cls, text) {
+    const box = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = `msg ${cls}`;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  async function callGeminiAPI(contents) {
+    const { apiKey, model } = getSettings();
+    if (!apiKey) throw new Error('Missing Gemini API key. Click "API Key / Model" in the top right to add your Google AI Studio key.');
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const body = {
+      systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+      contents,
+      tools: GEMINI_TOOLS
+    };
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `Gemini API error (${res.status})`);
+    }
+    return data;
+  }
+
+  async function handleUserPrompt(text) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    ensureAudio(); // Unlock audio on user click/Enter gesture
+
+    const sendBtn = document.getElementById('sendBtn');
+    sendBtn.disabled = true;
+    sendBtn.textContent = '...';
+
+    let userPrompt = trimmed;
+    if (analyzedAudioProfile) {
+      userPrompt += `\n\n[Attached uploaded audio analysis available via get_uploaded_audio_analysis: ${analyzedAudioProfile.fileName}]`;
+    }
+
+    appendMessage('user', trimmed);
+    geminiHistory.push({ role: 'user', parts: [{ text: userPrompt }] });
+
+    try {
+      for (let round = 0; round < 8; round++) {
+        const resp = await callGeminiAPI(geminiHistory);
+        const candidate = resp.candidates?.[0];
+        if (!candidate?.content?.parts) {
+          throw new Error('Empty response from Gemini.');
+        }
+
+        // Preserve exact model content parts (including any thoughtSignature on Gemini 3+ models)
+        geminiHistory.push(candidate.content);
+
+        const textParts = [];
+        const fnCalls = [];
+        for (const p of candidate.content.parts) {
+          if (p.text && !p.thought) textParts.push(p.text);
+          if (p.functionCall) fnCalls.push(p.functionCall);
+        }
+
+        if (textParts.length) {
+          appendMessage('assistant', textParts.join('\n'));
+        }
+
+        if (!fnCalls.length) break;
+
+        const fnResponses = [];
+        for (const fc of fnCalls) {
+          appendMessage('tool', `⚙ ${fc.name}(${JSON.stringify(fc.args || {})})`);
+          const result = executeToolCall(fc.name, fc.args || {});
+          fnResponses.push({
+            functionResponse: {
+              name: fc.name,
+              response: { result }
+            }
+          });
+        }
+        geminiHistory.push({ role: 'user', parts: fnResponses });
+      }
+    } catch (err) {
+      appendMessage('error', `Error: ${err.message}`);
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send';
+    }
+  }
+
+  /* =========================================================================
+     8. EVENT WIRING & INITIALIZATION
+     ========================================================================= */
+  function initPresets() {
+    const sel = document.getElementById('presetSelect');
+    sel.innerHTML = '<option value="">— Load Preset —</option>';
+    for (const name of Object.keys(PRESETS)) {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener('change', () => {
+      if (!sel.value) return;
+      const defaults = getDefaultState();
+      applyStatePatch({ ...defaults, ...PRESETS[sel.value], patchName: sel.value }, {
+        source: 'human',
+        label: `Loaded preset: ${sel.value}`
+      });
+      sel.value = '';
+    });
+  }
+
+  function updateApiStatusUI() {
+    const { apiKey } = getSettings();
+    document.getElementById('apiKeyDot').classList.toggle('ok', Boolean(apiKey));
+  }
+
+  // Modal & Fetch Models
+  const modal = document.getElementById('settingsModal');
+  const modelSelect = document.getElementById('modelSelect');
+  const customModelInput = document.getElementById('customModelInput');
+
+  modelSelect.addEventListener('change', () => {
+    customModelInput.style.display = modelSelect.value === 'custom' ? 'block' : 'none';
+  });
+
+  document.getElementById('openSettingsBtn').addEventListener('click', () => {
+    const { apiKey, model } = getSettings();
+    document.getElementById('apiKeyInput').value = apiKey;
+    const exists = Array.from(modelSelect.options).some(o => o.value === model);
+    if (exists) {
+      modelSelect.value = model;
+      customModelInput.style.display = 'none';
+    } else {
+      modelSelect.value = 'custom';
+      customModelInput.style.display = 'block';
+      customModelInput.value = model;
+    }
+    modal.classList.add('open');
+  });
+
+  document.getElementById('closeSettingsBtn').addEventListener('click', () => modal.classList.remove('open'));
+  document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    const chosenModel = modelSelect.value === 'custom' ? customModelInput.value.trim() : modelSelect.value;
+    localStorage.setItem('cosynth_gemini_key', key);
+    if (chosenModel) localStorage.setItem('cosynth_gemini_model', chosenModel);
+    updateApiStatusUI();
+    modal.classList.remove('open');
+  });
+
+  document.getElementById('fetchModelsBtn').addEventListener('click', async () => {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    const hint = document.getElementById('modelsStatusHint');
+    if (!key) { hint.textContent = 'Enter your API key first.'; return; }
+    hint.textContent = 'Fetching models from Google AI Studio...';
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || 'Failed to fetch models');
+      const genModels = (data.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => m.name.replace('models/', ''));
+      if (genModels.length) {
+        modelSelect.innerHTML = '';
+        for (const id of genModels) {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = id;
+          modelSelect.appendChild(opt);
+        }
+        const cust = document.createElement('option');
+        cust.value = 'custom'; cust.textContent = 'Custom model ID...';
+        modelSelect.appendChild(cust);
+        customModelInput.style.display = 'none';
+        hint.textContent = `Loaded ${genModels.length} generateContent models from your account.`;
+      }
+    } catch (e) {
+      hint.textContent = `Error: ${e.message}`;
+    }
+  });
+
+  // Tabs
+  document.querySelectorAll('.ai-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.ai-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(`tab-${tab.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  // Chat Controls
+  document.getElementById('sendBtn').addEventListener('click', () => {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value;
+    inp.value = '';
+    handleUserPrompt(txt);
+  });
+  document.getElementById('chatInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      document.getElementById('sendBtn').click();
+    }
+  });
+  document.querySelectorAll('.chip').forEach(ch => {
+    ch.addEventListener('click', () => handleUserPrompt(ch.dataset.prompt));
+  });
+
+  // Keep / Reject AI Changes
+  document.getElementById('keepChangesBtn').addEventListener('click', () => {
+    pendingAiReview = null;
+    syncUIFromState();
+    updateUndoButtons();
+  });
+  document.getElementById('rejectChangesBtn').addEventListener('click', () => {
+    if (!pendingAiReview) return;
+    undoStack.push({ state: cloneState(state), label: 'Before rejecting AI changes' });
+    state = cloneState(pendingAiReview.beforeState);
+    pendingAiReview = null;
+    addHistoryEntry({ source: 'human', title: 'Rejected AI changes', detail: 'Restored prior patch' });
+    syncUIFromState();
+    updateAudioEngineParams();
+    updateUndoButtons();
+  });
+
+  // Walkthrough buttons
+  document.getElementById('wtPrevBtn').addEventListener('click', () => {
+    if (walkthroughIdx > 0) { walkthroughIdx--; renderWalkthrough(); }
+  });
+  document.getElementById('wtNextBtn').addEventListener('click', () => {
+    if (walkthroughIdx < walkthroughSteps.length - 1) { walkthroughIdx++; renderWalkthrough(); }
+  });
+  document.getElementById('wtCloseBtn').addEventListener('click', () => {
+    walkthroughSteps = []; renderWalkthrough();
+  });
+
+  // Audio upload
+  document.getElementById('uploadAudioBtn').addEventListener('click', () => document.getElementById('audioUploadInput').click());
+  document.getElementById('audioUploadInput').addEventListener('change', (e) => {
+    if (e.target.files?.[0]) analyzeAudioFile(e.target.files[0]);
+  });
+  document.getElementById('clearAudioBtn').addEventListener('click', () => {
+    analyzedAudioProfile = null;
+    document.getElementById('audioPill').classList.remove('visible');
+  });
+
+  // Patch Export / Import, Undo / Redo, Audition / Octave
+  document.getElementById('undoBtn').addEventListener('click', undo);
+  document.getElementById('redoBtn').addEventListener('click', redo);
+  document.getElementById('panicBtn').addEventListener('click', panicAll);
+  document.getElementById('auditionBtn').addEventListener('click', () => {
+    playNoteEvents([
+      { note: 'C3', time: 0, duration: 0.25 },
+      { note: 'Eb3', time: 0.28, duration: 0.25 },
+      { note: 'G3', time: 0.56, duration: 0.25 },
+      { note: 'Bb3', time: 0.84, duration: 0.45 },
+      { note: 'G3', time: 1.35, duration: 0.3 }
+    ], 'Manual audition riff');
+  });
+
+  document.getElementById('octDownBtn').addEventListener('click', () => { if (baseOctave > 1) { baseOctave--; buildPiano(); } });
+  document.getElementById('octUpBtn').addEventListener('click', () => { if (baseOctave < 5) { baseOctave++; buildPiano(); } });
+
+  document.getElementById('exportPatchBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${(state.patchName || 'patch').replace(/\s+/g, '_')}.json`;
+    a.click();
+  });
+  document.getElementById('importPatchBtn').addEventListener('click', () => document.getElementById('importPatchFile').click());
+  document.getElementById('importPatchFile').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      applyStatePatch(parsed, { source: 'human', label: `Imported ${file.name}` });
+    } catch { alert('Invalid JSON patch file.'); }
+  });
+
+  // Boot
+  buildKnobs();
+  initPresets();
+  buildPiano();
+  syncUIFromState();
+  updateUndoButtons();
+  updateApiStatusUI();
+})();
+</script>
+</body>
+</html>
