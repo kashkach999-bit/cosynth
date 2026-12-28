@@ -28,7 +28,6 @@
   .aidot.ok{background:var(--gn);box-shadow:0 0 7px var(--gn)}
   .bcy{background:rgba(34,211,238,.14);border:1px solid var(--cy);color:var(--cy);border-radius:5px;padding:4px 9px;font-size:11px;font-weight:600;cursor:pointer}
   .bcy:hover{background:rgba(34,211,238,.25)}
-  .bcy.act{background:var(--cy);color:#05131a}
   .ban{display:none;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:rgba(168,85,247,.15);border-bottom:1px solid var(--pu);flex-wrap:wrap}
   .ban.vis{display:flex}
   .ban.wt{background:rgba(34,211,238,.12);border-bottom-color:var(--cy)}
@@ -79,25 +78,15 @@
   .fxc{background:#0c1118;border:1px solid var(--bd);border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;gap:6px}
   .fxa{background:transparent;border:none;color:var(--t2);cursor:pointer;font-size:10px;padding:1px 3px}
 
-  .dock{max-width:1500px;margin:0 auto 76px auto;padding:0 7px 10px 7px;display:flex;flex-direction:column;gap:7px}
+  .dock{max-width:1500px;margin:0 auto 74px auto;padding:0 7px 10px 7px;display:flex;flex-direction:column;gap:7px}
   .mbar{background:var(--bg1);border:1px solid var(--bd);border-radius:7px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .ppill{font-size:9.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--cy);color:var(--cy);background:rgba(34,211,238,.08)}
   .pdock{background:var(--bg1);border:1px solid var(--bd);border-radius:7px;padding:7px 9px;display:flex;flex-direction:column;gap:6px}
-
-  /* Piano Roll & Automation Dock */
-  .rolldock{background:var(--bg1);border:1px solid var(--bd2);border-radius:7px;padding:8px 9px;display:flex;flex-direction:column;gap:7px}
-  canvas.rcanv{width:100%;height:175px;background:#05070b;border:1px solid var(--bd);border-radius:5px;display:block;touch-action:none;cursor:crosshair}
-  canvas.acanv{width:100%;height:96px;background:#05070b;border:1px solid var(--bd);border-radius:5px;display:block;touch-action:none;cursor:crosshair}
-  .apill-tag{font-size:9.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--pu);color:#e9d5ff;background:rgba(168,85,247,.14);cursor:pointer}
-  .apill-tag.act{border-color:var(--cy);color:var(--cy);background:rgba(34,211,238,.16)}
-
-  /* Fixed Piano Track (Black keys never overlap on scroll!) */
-  .piano{position:relative;height:88px;background:#05070b;border:1px solid var(--bd);border-radius:5px;padding:2px;user-select:none;touch-action:pan-x;overflow-x:auto}
-  .piano-track{position:relative;height:100%;display:flex;min-width:100%}
-  .kwht{flex:1 0 28px;height:100%;background:linear-gradient(180deg,#f1f5f9 0%,#cbd5e1 100%);border:1px solid #475569;border-radius:0 0 4px 4px;margin:0 .5px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font-family:var(--mono);font-size:8.5px;color:#334155;font-weight:700}
+  .piano{position:relative;height:84px;display:flex;background:#05070b;border:1px solid var(--bd);border-radius:5px;padding:2px;user-select:none;touch-action:none;overflow-x:auto}
+  .kwht{flex:1 0 24px;height:100%;background:linear-gradient(180deg,#f1f5f9 0%,#cbd5e1 100%);border:1px solid #475569;border-radius:0 0 4px 4px;margin:0 .5px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;font-family:var(--mono);font-size:8.5px;color:#334155;font-weight:700}
   .kwht.act{background:linear-gradient(180deg,#a5f3fc 0%,var(--cy) 100%);color:#083344}
   .kwht.aip{background:linear-gradient(180deg,#e9d5ff 0%,var(--pu) 100%);color:#fff}
-  .kblk{width:18px;height:60%;background:linear-gradient(180deg,#334155 0%,#0f172a 100%);border:1px solid #020617;border-radius:0 0 3px 3px;position:absolute;top:0;z-index:3;cursor:pointer;transform:translateX(-50%)}
+  .kblk{width:16px;height:60%;background:linear-gradient(180deg,#334155 0%,#0f172a 100%);border:1px solid #020617;border-radius:0 0 3px 3px;position:absolute;top:2px;z-index:3;cursor:pointer}
   .kblk.act{background:var(--cy)}
   .kblk.aip{background:var(--pu)}
 
@@ -115,7 +104,7 @@
   .chip{white-space:nowrap;font-size:11px;padding:4px 9px;border-radius:999px;background:var(--bg2);border:1px solid var(--bd2);color:var(--t1);cursor:pointer}
   .dcmp{padding:9px 10px;border-top:1px solid var(--bd);background:var(--bg1);display:flex;flex-direction:column;gap:7px}
   .upbtn{width:100%;padding:8px;border-radius:6px;border:1px dashed var(--cy);background:rgba(34,211,238,.08);color:var(--cy);font-size:12px;font-weight:700;cursor:pointer}
-  .apill{display:none;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;border-radius:5px;background:rgba(34,197,94,.14);border:1px solid var(--gn);font-family:var(--mono);font-size:10.5px;color:#bbf7d0;flex-wrap:wrap}
+  .apill{display:none;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;border-radius:5px;background:rgba(34,197,94,.14);border:1px solid var(--gn);font-family:var(--mono);font-size:10.5px;color:#bbf7d0}
   .apill.vis{display:flex}
   textarea#chatInput{flex:1;min-height:44px;max-height:100px;resize:none;background:var(--bg2);color:var(--t0);border:1px solid var(--bd2);border-radius:7px;padding:9px;font-family:inherit;font-size:16px;line-height:1.3;outline:none}
   textarea#chatInput:focus{border-color:var(--cy)}
@@ -166,7 +155,7 @@
       <button class="ibtn" id="histBtn">🕒</button>
       <button class="aipill" id="aiPillBtn"><span class="aidot" id="aiDot"></span><span id="aiLbl">AI ready · Setup Key</span></button>
       <button class="bcy" id="topKeyBtn">🔑 Gemini API Key</button>
-      <span style="font-size:10px;color:var(--t2);">26 tools ready</span>
+      <span style="font-size:10px;color:var(--t2);">24 tools ready</span>
     </div>
     <div class="flx">
       <button class="ibtn" id="panicBtn" style="color:#fca5a5;">■</button>
@@ -187,6 +176,7 @@
 </header>
 
 <main class="ws">
+  <!-- LEFT -->
   <div class="col">
     <section class="card">
       <div class="tabs" id="wtTabs">
@@ -216,6 +206,7 @@
     </section>
   </div>
 
+  <!-- CENTER -->
   <div class="col">
     <section class="card">
       <div class="tabs" id="envTabs"></div>
@@ -243,6 +234,7 @@
     </section>
   </div>
 
+  <!-- RIGHT -->
   <div class="col">
     <section class="card">
       <div class="chd">
@@ -265,63 +257,6 @@
     <div class="flx" id="macBox" style="gap:10px;"></div>
     <div class="flx"><span class="ppill">Velocity</span><span class="ppill">Key Track</span><span class="ppill">Random</span><span class="ppill">Mod Wheel</span><span class="ppill">Pitch Whl</span><span class="ppill">Pressure</span></div>
   </div>
-
-  <!-- Piano Roll & Parameter Automation -->
-  <section class="rolldock" id="rollDock">
-    <div class="chd" style="flex-wrap:wrap;">
-      <div class="cttl"><span>🎹 PIANO ROLL & AUTOMATION</span></div>
-      <div class="flx">
-        <button class="bcy" id="rollPlayBtn">▶ Play</button>
-        <button class="ptog on" id="rollLoopBtn">🔁 Loop</button>
-        <select class="cs" id="rollToolSel">
-          <option value="draw">✏️ Draw / Move</option>
-          <option value="erase">🧹 Erase</option>
-        </select>
-        <select class="cs" id="rollBarsSel">
-          <option value="1">1 Bar</option>
-          <option value="2" selected>2 Bars</option>
-          <option value="4">4 Bars</option>
-        </select>
-        <select class="cs" id="rollLenSel">
-          <option value="0.25">1/16 len</option>
-          <option value="0.5" selected>1/8 len</option>
-          <option value="1">1/4 len</option>
-          <option value="2">1/2 len</option>
-        </select>
-        <button class="ibtn" id="rollClearBtn" title="Clear notes" style="width:auto;padding:0 7px;">Clear</button>
-      </div>
-    </div>
-    <div style="font-size:10px;color:var(--t2);" id="rollInfo">Tap grid to add notes · Drag to move · Upload reference audio to auto-detect MIDI & automation</div>
-    <canvas class="rcanv" id="rollCanvas" width="760" height="220"></canvas>
-
-    <!-- Automation Lane -->
-    <div class="chd" style="flex-wrap:wrap;margin-top:2px;">
-      <div class="flx">
-        <span style="font-size:10px;font-weight:700;color:var(--pu);">AUTOMATION LANE:</span>
-        <select class="cs" id="autoParamSel">
-          <option value="filter1.Cutoff">Frequency · Filter 1 Cutoff</option>
-          <option value="filter1.Res">Frequency · Filter 1 Res</option>
-          <option value="osc1.Pitch">Pitch · OSC 1 Pitch (semitones)</option>
-          <option value="osc1.Fine">Pitch · OSC 1 Fine (cents/vibrato)</option>
-          <option value="osc1.Morph">Timbre · OSC 1 Morph</option>
-          <option value="env1.Attack">Articulation · Env 1 Attack</option>
-          <option value="env1.Release">Articulation · Env 1 Release</option>
-          <option value="global.Master">Expression · Master Volume</option>
-          <option value="dist.Drive">Expression · Shape Drive</option>
-          <option value="lfo1.Rate">Modulation · LFO 1 Rate</option>
-          <option value="delay.Mix">FX · Delay Mix</option>
-          <option value="reverb.Mix">FX · Reverb Mix</option>
-        </select>
-      </div>
-      <div class="flx">
-        <button class="ibtn" id="autoClearBtn" style="width:auto;padding:0 7px;">Clear Lane</button>
-      </div>
-    </div>
-    <div class="pills" id="autoLanesBadges"></div>
-    <canvas class="acanv" id="autoCanvas" width="760" height="110"></canvas>
-  </section>
-
-  <!-- Playable Keyboard -->
   <div class="pdock">
     <div class="flx">
       <button class="ibtn" id="octDn">-</button>
@@ -330,7 +265,7 @@
       <select class="cs" id="octCnt"><option value="2">2 oct</option><option value="3" selected>3 oct</option><option value="4">4 oct</option><option value="5">5 oct</option></select>
       <button class="bcy" id="riffBtn">▶ Play Riff</button>
     </div>
-    <div class="piano" id="piano"><div class="piano-track" id="pianoTrack"></div></div>
+    <div class="piano" id="piano"></div>
   </div>
 </section>
 
@@ -342,26 +277,21 @@
     <button class="ibtn" id="dClsBtn">✕</button>
   </div>
   <div class="dmsg" id="chatBox">
-    <div class="msg a">Welcome! Tap <strong>🔑 API Key</strong> above to connect your Google AI Studio Gemini key, then ask me to create any sound—or upload audio below to extract its MIDI into the Piano Roll and automate pitch/filter/expression over time!</div>
+    <div class="msg a">Welcome! Tap <strong>🔑 API Key</strong> above to connect your Google AI Studio Gemini key, then ask me to create any sound or upload audio below to reverse-engineer it.</div>
   </div>
   <div class="chips">
-    <button class="chip" data-q="Create a prog trance bass, write a 2-bar MIDI pattern in the piano roll, and automate filter1.Cutoff">Prog Trance Bass + Auto</button>
-    <button class="chip" data-q="Replicate the uploaded audio sound, keep its MIDI notes in the piano roll, and automate pitch, cutoff, and expression to match it">Clone Reference + Automate</button>
-    <button class="chip" data-q="Create an expressive evolving lead with vibrato, pitch glide, and filter cutoff automation">Expressive Automated Lead</button>
-    <button class="chip" data-q="Create a squelchy acid 303 line with filter cutoff & resonance automation">Acid 303 + Automation</button>
+    <button class="chip" data-q="Make an 80s synth bass and play a groove">80s Synth Bass</button>
+    <button class="chip" data-q="Create a warm morphing deep-house pad with chorus and reverb, then play a chord">Morphing Pad</button>
+    <button class="chip" data-q="Create a squelchy acid 303 lead and play a riff">Acid Squelch</button>
+    <button class="chip" data-q="Make a dubstep wobble bass routing LFO 1 to filter1.Cutoff in matrix">Wobble Bass</button>
+    <button class="chip" data-q="Teach me which knobs shape the current sound">Teach Me</button>
   </div>
   <div class="dcmp">
     <input type="file" id="audFile" accept="audio/*" hidden />
-    <button class="upbtn" id="upAudBtn">🎵 Upload Audio → Extract MIDI & Reverse Engineer</button>
-    <div class="apill" id="aPill">
-      <span id="aPillTxt"></span>
-      <div class="flx">
-        <button class="bcy" id="jumpRollBtn" style="padding:2px 6px;font-size:10px;">Piano Roll</button>
-        <button class="ibtn" id="clrAudBtn" style="width:20px;height:20px;">✕</button>
-      </div>
-    </div>
+    <button class="upbtn" id="upAudBtn">🎵 Upload Audio to Reverse Engineer / Clone</button>
+    <div class="apill" id="aPill"><span id="aPillTxt"></span><button class="ibtn" id="clrAudBtn" style="width:20px;height:20px;">✕</button></div>
     <div style="display:flex;gap:7px;align-items:flex-end;">
-      <textarea id="chatInput" placeholder="Describe a sound, melody, or automation..."></textarea>
+      <textarea id="chatInput" placeholder="Describe a sound or tweak..."></textarea>
       <button class="bcy" id="sendBtn" style="height:44px;padding:0 14px;font-size:13px;">Send</button>
     </div>
   </div>
@@ -370,11 +300,11 @@
 <div class="mbk" id="apiMdl">
   <div class="mdl">
     <h3>Google AI Studio — Gemini API Key</h3>
-    <div class="fld"><label>Gemini API Key</label><input type="password" class="cs" id="keyInp" placeholder="AIza..." /><span style="font-size:10.5px;color:var(--t2);">Stored locally in your browser only. Auto-retries if Google hits high demand.</span></div>
+    <div class="fld"><label>Gemini API Key</label><input type="password" class="cs" id="keyInp" placeholder="AIza..." /><span style="font-size:10.5px;color:var(--t2);">Stored locally in your browser only.</span></div>
     <div class="fld">
       <label>Gemini Model</label>
       <div style="display:flex;gap:6px;">
-        <select class="cs" id="mdlSel" style="flex:1;"><option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Reliable)</option><option value="gemini-2.5-flash">gemini-2.5-flash</option><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option><option value="gemini-4-hydrogen">gemini-4-hydrogen</option><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="custom">Custom...</option></select>
+        <select class="cs" id="mdlSel" style="flex:1;"><option value="gemini-3.8-flash">gemini-3.8-flash</option><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option><option value="gemini-4-hydrogen">gemini-4-hydrogen</option><option value="gemini-3-flash-preview">gemini-3-flash-preview</option><option value="custom">Custom...</option></select>
         <button class="bcy" id="fetchMdlBtn">Fetch</button>
       </div>
       <input type="text" class="cs" id="custMdlInp" placeholder="Custom model ID" style="display:none;margin-top:4px;" />
@@ -396,6 +326,279 @@
   </div>
 </div>
 
-<script src="app.js"></script>
-</body>
-</html>
+<script>
+(() => {
+  const WT_LIST = ['Basic Shapes','Harmonic Sweep','PWM','Vocal','FM Bell','Digital','Custom'];
+  const SUB_W = ['Sine','Triangle','Saw','Square'];
+  const NSE_T = ['White','Pink','Sample'];
+  const FLT_T = ['Low Pass 12dB','Low Pass 24dB','High Pass 12dB','High Pass 24dB','Band Pass 12dB','Band Pass 24dB','Notch','Comb','Formant'];
+  const SYNCS = ['31/1','28/1','24/1','20/1','16/1','12/1','10/1','8/1','6/1','5/1','4/1','3/1','2/1','1/1','1/2','1/2T','1/4.','1/4','1/4T','1/8.','1/8','1/8T','1/16.','1/16','1/16T','1/32'];
+  const DLAYS = ['1/1','1/2','1/2T','1/4.','1/4','1/4T','1/8.','1/8','1/8T','1/16.','1/16','1/16T','1/32'];
+  const LMODS = ['Trigger','Free','Sync'];
+  const DMODS = ['Soft Clip','Hard Clip','Wavefold','Bitcrush'];
+  const MSRCS = ['LFO 1','LFO 2','LFO 3','LFO 4','LFO 5','LFO 6','LFO 7','LFO 8','Velocity','Key Track','Random','Macro 1','Macro 2','Macro 3','Macro 4','Mod Wheel','Pitch Whl','Pressure'];
+  const MDSTS = ['global.Master','osc1.Morph','osc1.Level','osc1.Pan','osc1.Detune','osc1.Blend','osc1.Spread','osc1.Phase','osc1.Pitch','osc1.Fine','osc1.Sync','osc2.Morph','osc2.Level','osc2.Pan','osc2.Detune','osc2.Blend','osc2.Spread','osc2.Phase','osc2.Pitch','osc2.Fine','osc2.Sync','osc3.Morph','osc3.Level','osc3.Pan','osc3.Detune','osc3.Blend','osc3.Spread','osc3.Phase','osc3.Pitch','osc3.Fine','osc3.Sync','sub.Level','sub.Pan','noise.Level','noise.Pan','noise.Pitch','filter1.Cutoff','filter1.Res','filter1.Drive','filter1.Key Trk','filter1.Mix','filter2.Cutoff','filter2.Res','filter2.Drive','filter2.Key Trk','filter2.Mix','dist.Drive','dist.Mix','dist.Bits','dist.Rate','env1.Attack','env1.Decay','env1.Sustain','env1.Release','env2.Attack','env2.Decay','env2.Sustain','env2.Release','lfo1.Rate','lfo2.Rate','macros.Macro 1','macros.Macro 2','macros.Macro 3','macros.Macro 4','chorus.Rate','chorus.Depth','chorus.Mix','phaser.Rate','phaser.Depth','phaser.Fdbk','phaser.Mix','flanger.Rate','flanger.Depth','flanger.Fdbk','flanger.Mix','delay.Time','delay.Fdbk','delay.Mix','reverb.Size','reverb.Damp','reverb.Width','reverb.Mix','eq.Low','eq.Mid','eq.Mid Freq','eq.High','comp.Thresh','fxdist.Drive','fxdist.Tone','fxdist.Mix'];
+
+  const KM = {};
+  const dk = (id,lbl,min,max,def,fmt,log=false) => { KM[id]={lbl,min,max,def,fmt,log}; };
+  const pct = v => Math.round(v*100)+'%';
+  const hz = v => v>=1000?(v/1000).toFixed(1)+'k':Math.round(v)+'Hz';
+  const ms = v => v<1?Math.round(v*1000)+'ms':v.toFixed(2)+'s';
+  dk('global.Master','Master',0,1,.72,pct);
+  dk('global.BPM','BPM',40,220,120,v=>Math.round(v)+'');
+  for(let i=1;i<=3;i++){
+    const o=`osc${i}`;
+    dk(`${o}.Morph`,'Morph',0,1,0,pct);dk(`${o}.Level`,'Level',0,1,i===1?.75:.4,pct);
+    dk(`${o}.Pan`,'Pan',-1,1,0,v=>v===0?'C':Math.round(v*50)+'');
+    dk(`${o}.Pitch`,'Pitch',-24,24,0,v=>(v>0?'+':'')+Math.round(v)+'st');
+    dk(`${o}.Fine`,'Fine',-100,100,0,v=>(v>0?'+':'')+Math.round(v)+'c');
+    dk(`${o}.Sync`,'Sync',1,8,1,v=>v.toFixed(1)+'x');
+    dk(`${o}.Unison`,'Unison',1,7,1,v=>Math.round(v)+'v');
+    dk(`${o}.Detune`,'Detune',0,1,.22,pct);dk(`${o}.Blend`,'Blend',0,1,.75,pct);
+    dk(`${o}.Spread`,'Spread',0,1,.5,pct);dk(`${o}.Phase`,'Phase',0,1,0,v=>Math.round(v*360)+'°');
+    dk(`${o}.Rand`,'Rand',0,1,1,pct);
+  }
+  dk('sub.Level','Level',0,1,.35,pct);dk('sub.Pan','Pan',-1,1,0,v=>Math.round(v*50)+'');dk('sub.Octave','Octave',-2,1,-1,v=>Math.round(v)+'');
+  dk('noise.Level','Level',0,1,.12,pct);dk('noise.Pan','Pan',-1,1,0,v=>Math.round(v*50)+'');dk('noise.Pitch','Pitch',-24,24,0,v=>Math.round(v)+'st');
+  for(let i=1;i<=6;i++){
+    const e=`env${i}`;
+    dk(`${e}.Delay`,'Delay',0,1,0,ms);dk(`${e}.Attack`,'Attack',.004,4,.012,ms);dk(`${e}.Hold`,'Hold',0,1,0,ms);
+    dk(`${e}.Decay`,'Decay',.01,5,.35,ms);dk(`${e}.Sustain`,'Sustain',0,1,.7,pct);dk(`${e}.Release`,'Release',.01,6,.35,ms);
+    dk(`${e}.A Curve`,'A Curve',-1,1,0,v=>v.toFixed(2));dk(`${e}.D Curve`,'D Curve',-1,1,0,v=>v.toFixed(2));dk(`${e}.R Curve`,'R Curve',-1,1,0,v=>v.toFixed(2));
+  }
+  for(let i=1;i<=8;i++){
+    const l=`lfo${i}`;
+    dk(`${l}.Rate`,'Rate',.05,20,1.5,v=>v.toFixed(1)+'Hz');dk(`${l}.Phase`,'Phase',0,1,0,v=>Math.round(v*360)+'°');dk(`${l}.Smooth`,'Smooth',0,1,0,pct);
+  }
+  for(let i=1;i<=2;i++){
+    const f=`filter${i}`;
+    dk(`${f}.Cutoff`,'Cutoff',25,18000,i===1?3600:18000,hz,true);dk(`${f}.Res`,'Res',.1,20,1.5,v=>v.toFixed(1));
+    dk(`${f}.Drive`,'Drive',0,1,0,pct);dk(`${f}.Key Trk`,'Key Trk',0,1,.25,pct);dk(`${f}.Mix`,'Mix',0,1,1,pct);
+  }
+  dk('dist.Drive','Drive',0,1,.25,pct);dk('dist.Mix','Mix',0,1,.5,pct);dk('dist.Bits','Bits',2,16,8,v=>Math.round(v)+'b');dk('dist.Rate','Rate',.05,1,1,pct);
+  dk('chorus.Rate','Rate',.1,6,1.2,v=>v.toFixed(1)+'Hz');dk('chorus.Depth','Depth',0,1,.4,pct);dk('chorus.Mix','Mix',0,1,.35,pct);
+  dk('phaser.Rate','Rate',.1,6,.8,v=>v.toFixed(1)+'Hz');dk('phaser.Depth','Depth',0,1,.5,pct);dk('phaser.Fdbk','Fdbk',0,.9,.45,pct);dk('phaser.Mix','Mix',0,1,.35,pct);
+  dk('flanger.Rate','Rate',.05,5,.6,v=>v.toFixed(1)+'Hz');dk('flanger.Depth','Depth',0,1,.45,pct);dk('flanger.Fdbk','Fdbk',0,.9,.5,pct);dk('flanger.Mix','Mix',0,1,.35,pct);
+  dk('delay.Time','Time',.02,1.2,.25,ms);dk('delay.Fdbk','Fdbk',0,.88,.4,pct);dk('delay.Mix','Mix',0,.85,.28,pct);
+  dk('reverb.Size','Size',.1,1,.65,pct);dk('reverb.Damp','Damp',0,1,.45,pct);dk('reverb.Width','Width',0,1,.8,pct);dk('reverb.Mix','Mix',0,.85,.25,pct);
+  dk('eq.Low','Low',-12,12,0,v=>v.toFixed(1)+'dB');dk('eq.Mid','Mid',-12,12,0,v=>v.toFixed(1)+'dB');dk('eq.Mid Freq','Mid Freq',150,6000,1000,hz,true);dk('eq.High','High',-12,12,0,v=>v.toFixed(1)+'dB');
+  dk('comp.Thresh','Thresh',-48,0,-14,v=>Math.round(v)+'dB');dk('comp.Ratio','Ratio',1,20,4,v=>v.toFixed(1)+':1');dk('comp.Attack','Attack',.002,.2,.015,ms);dk('comp.Release','Release',.02,.8,.15,ms);dk('comp.Makeup','Makeup',0,18,2,v=>v.toFixed(1)+'dB');
+  dk('fxdist.Drive','Drive',0,1,.3,pct);dk('fxdist.Tone','Tone',0,1,.6,pct);dk('fxdist.Mix','Mix',0,1,.5,pct);
+  for(let i=1;i<=4;i++) dk(`macros.Macro ${i}`,`Macro ${i}`,0,1,0,pct);
+
+  function mkDefState(){
+    const s = {
+      presetName:'Init',
+      'osc1.enabled':true,'osc1.wave':'Basic Shapes',
+      'osc2.enabled':false,'osc2.wave':'Basic Shapes',
+      'osc3.enabled':false,'osc3.wave':'Basic Shapes',
+      'sub.enabled':true,'sub.wave':'Sine',
+      'noise.enabled':false,'noise.type':'White',
+      'filter1.enabled':true,'filter1.type':'Low Pass 24dB',
+      'filter2.enabled':false,'filter2.type':'Low Pass 24dB',
+      'dist.enabled':false,'dist.mode':'Soft Clip','dist.routing':'Series',
+      'chorus.enabled':false,'phaser.enabled':false,'flanger.enabled':false,
+      'delay.enabled':false,'delay.sync':true,'delay.div':'1/8','delay.ping':false,
+      'reverb.enabled':false,'eq.enabled':false,'comp.enabled':false,'fxdist.enabled':false,
+      fxOrder:['chorus','phaser','flanger','delay','reverb','eq','comp','fxdist'],
+      matrix:[{on:true,src:'LFO 1',depth:0.35,dst:'filter1.Cutoff'}]
+    };
+    for(const [k,m] of Object.entries(KM)) s[k]=m.def;
+    for(let i=1;i<=8;i++){ s[`lfo${i}.sync`]=true; s[`lfo${i}.div`]='1/4'; s[`lfo${i}.mode`]='Trigger'; }
+    return s;
+  }
+
+  const FACTORY = {
+    'Init': {},
+    'Deep Saw Bass': {'osc1.wave':'Basic Shapes','osc1.Morph':.55,'osc1.Level':.85,'osc1.Unison':3,'osc1.Detune':.22,'sub.enabled':true,'sub.wave':'Sine','sub.Level':.65,'filter1.Cutoff':320,'filter1.Res':3.5,'env1.Attack':.006,'env1.Decay':.28,'env1.Sustain':.45,'env1.Release':.12,'dist.enabled':true,'dist.Drive':.28,'dist.Mix':.4},
+    'Morphing Pad': {'osc1.wave':'Harmonic Sweep','osc1.Morph':.3,'osc1.Unison':5,'osc1.Detune':.4,'osc1.Spread':.8,'osc2.enabled':true,'osc2.wave':'Vocal','osc2.Level':.55,'env1.Attack':.75,'env1.Decay':1.1,'env1.Sustain':.85,'env1.Release':1.6,'filter1.Cutoff':1400,'chorus.enabled':true,'chorus.Mix':.45,'reverb.enabled':true,'reverb.Mix':.52,'matrix':[{on:true,src:'LFO 1',depth:.45,dst:'osc1.Morph'},{on:true,src:'LFO 2',depth:.25,dst:'filter1.Cutoff'}]},
+    'Sync Pluck': {'osc1.wave':'Basic Shapes','osc1.Morph':.45,'osc1.Sync':3.2,'env1.Attack':.005,'env1.Decay':.26,'env1.Sustain':.05,'env1.Release':.2,'filter1.Cutoff':900,'delay.enabled':true,'delay.Mix':.3,'reverb.enabled':true,'reverb.Mix':.25},
+    'PWM Keys': {'osc1.wave':'PWM','osc1.Morph':.5,'osc1.Unison':2,'osc1.Detune':.18,'env1.Attack':.015,'env1.Decay':.55,'env1.Sustain':.65,'env1.Release':.45,'chorus.enabled':true,'chorus.Mix':.35,'reverb.enabled':true,'reverb.Mix':.28,'matrix':[{on:true,src:'LFO 1',depth:.4,dst:'osc1.Morph'}]},
+    'Reese Bass': {'osc1.wave':'Basic Shapes','osc1.Morph':.65,'osc1.Unison':6,'osc1.Detune':.55,'osc2.enabled':true,'osc2.Morph':.65,'osc2.Pitch':-12,'osc2.Level':.6,'filter1.Cutoff':620,'filter1.Res':2.4,'dist.enabled':true,'dist.Drive':.42,'chorus.enabled':true,'chorus.Mix':.25},
+    'Acid Squelch': {'osc1.wave':'Basic Shapes','osc1.Morph':.68,'sub.enabled':false,'filter1.Cutoff':280,'filter1.Res':14.5,'filter1.Drive':.4,'env1.Attack':.005,'env1.Decay':.24,'env1.Sustain':.1,'env1.Release':.09,'fxdist.enabled':true,'fxdist.Drive':.55,'delay.enabled':true,'delay.Mix':.22},
+    'Wobble Bass': {'osc1.wave':'Digital','osc1.Morph':.5,'osc2.enabled':true,'osc2.wave':'Basic Shapes','osc2.Morph':.7,'osc2.Pitch':-12,'filter1.Cutoff':240,'filter1.Res':6,'lfo1.div':'1/8','matrix':[{on:true,src:'LFO 1',depth:.85,dst:'filter1.Cutoff'}],'dist.enabled':true,'dist.Drive':.45},
+    'FM Knock': {'osc1.wave':'FM Bell','osc1.Morph':.6,'sub.Level':.7,'env1.Attack':.004,'env1.Decay':.18,'env1.Sustain':0,'env1.Release':.12,'filter1.Cutoff':2200,'comp.enabled':true},
+    'Solid Square': {'osc1.wave':'Basic Shapes','osc1.Morph':1,'osc1.Level':.85,'sub.wave':'Square','sub.Level':.4,'filter1.Cutoff':4200}
+  };
+
+  let customPresets = JSON.parse(localStorage.getItem('cosynth_presets') || '{}');
+  let state = mkDefState();
+  let actEnv = 1, actLfo = 1, actWt = 'osc1';
+  let undoQ = [], redoQ = [], hist = [], aiDiff = null, wtSteps = [], wtIdx = 0;
+  const clone = x => JSON.parse(JSON.stringify(x));
+
+  function applyPatch(patch, {src='human', lbl='', undo=true}={}) {
+    const prev = clone(state);
+    const ch = [];
+    for (const [k, raw] of Object.entries(patch)) {
+      if (k === 'matrix' && Array.isArray(raw)) {
+        state.matrix = raw.slice(0, 8).map(r => ({
+          on: r.on !== false,
+          src: MSRCS.includes(r.src) ? r.src : 'LFO 1',
+          depth: Math.max(-1, Math.min(1, Number(r.depth ?? 0.35))),
+          dst: MDSTS.includes(r.dst) ? r.dst : 'filter1.Cutoff'
+        }));
+        ch.push({k:'matrix',from:'...',to:`${state.matrix.length} routes`});
+        continue;
+      }
+      if (!(k in state)) continue;
+      let val = raw;
+      if (KM[k]) {
+        const n = Number(raw);
+        if (!Number.isNaN(n)) val = Math.min(KM[k].max, Math.max(KM[k].min, n));
+        else continue;
+      } else if (typeof state[k] === 'boolean') val = Boolean(raw);
+      if (state[k] !== val) { ch.push({k,from:state[k],to:val}); state[k] = val; }
+    }
+    if (!ch.length) return [];
+    if (undo) { undoQ.push({s:prev,l:lbl}); if (undoQ.length>40) undoQ.shift(); redoQ=[]; }
+    if (src === 'ai') {
+      const bef = aiDiff ? aiDiff.bef : prev;
+      const ks = new Set(aiDiff ? aiDiff.keys : []);
+      ch.forEach(c => { if (KM[c.k]) ks.add(c.k); });
+      aiDiff = { bef, keys: [...ks] };
+    }
+    addHist(src, lbl || `${src} edit`, ch.map(c=>`${c.k}: ${c.to}`).slice(0,4).join(', '));
+    syncUI(); syncAudio(); return ch;
+  }
+
+  function addHist(src, title, detail='') {
+    hist.unshift({src, title, detail, t:new Date().toLocaleTimeString()});
+    if (hist.length > 60) hist.pop();
+    renderHist();
+  }
+  function renderHist() {
+    const el = document.getElementById('histList');
+    el.innerHTML = hist.map(h=>`<div class="fxc"><div class="chd"><strong style="color:var(--cy);text-transform:uppercase;font-size:10px;">${h.src}</strong><span style="color:var(--t2);font-size:10px;">${h.t}</span></div><div>${h.title}</div><div style="font-family:var(--mono);font-size:10px;color:var(--t1);">${h.detail}</div></div>`).join('');
+  }
+
+  /* =========================================================================
+     2. WEB AUDIO SYNTHESIS ENGINE
+     ========================================================================= */
+  let actx=null, mIn, shaper, flt1, flt2, fxChIn, fxPhIn, fxDlIn, dlNode, dlFb, dlWet, fxRvIn, rvNode, rvWet, eqL, eqM, eqH, compNode, analyser, mGain, wBuf, pBuf;
+  const voices = new Map();
+  let customSmpBuf = null;
+
+  function ensureAudio() {
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      mIn = actx.createGain();
+      shaper = actx.createWaveShaper();
+      flt1 = actx.createBiquadFilter();
+      flt2 = actx.createBiquadFilter();
+      fxChIn = actx.createDelay(.05);
+      fxPhIn = actx.createBiquadFilter(); fxPhIn.type='allpass';
+      dlNode = actx.createDelay(2); dlFb = actx.createGain(); dlWet = actx.createGain();
+      rvNode = actx.createConvolver(); rvWet = actx.createGain();
+      eqL = actx.createBiquadFilter(); eqL.type='lowshelf'; eqL.frequency.value=180;
+      eqM = actx.createBiquadFilter(); eqM.type='peaking';
+      eqH = actx.createBiquadFilter(); eqH.type='highshelf'; eqH.frequency.value=4500;
+      compNode = actx.createDynamicsCompressor();
+      analyser = actx.createAnalyser(); analyser.fftSize = 1024;
+      mGain = actx.createGain();
+
+      // Noise buffers
+      const sr = actx.sampleRate;
+      wBuf = actx.createBuffer(1, sr*2, sr);
+      pBuf = actx.createBuffer(1, sr*2, sr);
+      const wd = wBuf.getChannelData(0), pd = pBuf.getChannelData(0);
+      let b0=0,b1=0,b2=0;
+      for(let i=0;i<wd.length;i++){
+        const w=Math.random()*2-1; wd[i]=w;
+        b0=.99765*b0+w*.099046; b1=.963*b1+w*.2965164; b2=.57*b2+w*1.0526913;
+        pd[i]=(b0+b1+b2+w*.1848)*.18;
+      }
+
+      // Reverb IR
+      const ir = actx.createBuffer(2, sr*2.4, sr);
+      for(let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.5); }
+      rvNode.buffer = ir;
+
+      // Chain
+      mIn.connect(shaper).connect(flt1).connect(flt2);
+      flt2.connect(eqL).connect(eqM).connect(eqH).connect(compNode);
+      flt2.connect(dlNode); dlNode.connect(dlFb).connect(dlNode); dlNode.connect(dlWet).connect(eqL);
+      flt2.connect(rvNode).connect(rvWet).connect(eqL);
+      compNode.connect(analyser).connect(mGain).connect(actx.destination);
+
+      syncAudio();
+      startLoops();
+    }
+    if (actx.state === 'suspended') actx.resume();
+  }
+
+  function shaperCurve(mode, drive) {
+    const k = drive * 80, n = 256, c = new Float32Array(n);
+    for(let i=0;i<n;i++){
+      const x=(i*2)/n-1;
+      if(mode==='Hard Clip') c[i]=Math.max(-1,Math.min(1,x*(1+drive*6)));
+      else if(mode==='Wavefold') c[i]=Math.sin(x*(1+drive*5)*Math.PI/2);
+      else if(mode==='Bitcrush') { const st=Math.pow(2,Math.round(state['dist.Bits']||6)); c[i]=Math.round(x*st)/st; }
+      else c[i]=k===0?x:((3+k)*x*20*(Math.PI/180))/(Math.PI+k*Math.abs(x));
+    }
+    return c;
+  }
+
+  function fltMap(t){
+    if(t.startsWith('High')) return 'highpass';
+    if(t.startsWith('Band')) return 'bandpass';
+    if(t==='Notch') return 'notch';
+    return 'lowpass';
+  }
+
+  function syncAudio() {
+    if (!actx) return;
+    const now = actx.currentTime;
+    mGain.gain.setTargetAtTime(state['global.Master']*0.6, now, .02);
+    const dAmt = state['dist.enabled'] ? state['dist.Drive']*state['dist.Mix'] : (state['fxdist.enabled']?state['fxdist.Drive']*state['fxdist.Mix']:0);
+    shaper.curve = shaperCurve(state['dist.mode'], dAmt);
+
+    flt1.type = fltMap(state['filter1.type']);
+    flt1.frequency.setTargetAtTime(state['filter1.enabled']?state['filter1.Cutoff']:19000, now, .02);
+    flt1.Q.setTargetAtTime(state['filter1.enabled']?state['filter1.Res']:0.7, now, .02);
+
+    flt2.type = fltMap(state['filter2.type']);
+    flt2.frequency.setTargetAtTime(state['filter2.enabled']?state['filter2.Cutoff']:19000, now, .02);
+    flt2.Q.setTargetAtTime(state['filter2.enabled']?state['filter2.Res']:0.7, now, .02);
+
+    let dSec = state['delay.Time'];
+    if(state['delay.sync']) dSec = (60/state['global.BPM']) * evalDiv(state['delay.div']);
+    dlNode.delayTime.setTargetAtTime(Math.min(1.8,Math.max(.01,dSec)), now, .02);
+    dlFb.gain.setTargetAtTime(state['delay.enabled']?state['delay.Fdbk']:0, now, .02);
+    dlWet.gain.setTargetAtTime(state['delay.enabled']?state['delay.Mix']:0, now, .02);
+    rvWet.gain.setTargetAtTime(state['reverb.enabled']?state['reverb.Mix']:0, now, .02);
+
+    eqL.gain.setTargetAtTime(state['eq.enabled']?state['eq.Low']:0, now, .02);
+    eqM.gain.setTargetAtTime(state['eq.enabled']?state['eq.Mid']:0, now, .02);
+    eqM.frequency.setTargetAtTime(state['eq.Mid Freq'], now, .02);
+    eqH.gain.setTargetAtTime(state['eq.enabled']?state['eq.High']:0, now, .02);
+
+    compNode.threshold.setTargetAtTime(state['comp.enabled']?state['comp.Thresh']:0, now, .02);
+    compNode.ratio.setTargetAtTime(state['comp.enabled']?state['comp.Ratio']:1, now, .02);
+  }
+
+  function evalDiv(d){
+    if(!d) return 1;
+    if(d.endsWith('T')) return evalDiv(d.slice(0,-1))*(2/3);
+    if(d.endsWith('.')) return evalDiv(d.slice(0,-1))*1.5;
+    const [a,b] = d.split('/').map(Number);
+    return (a/b)*4;
+  }
+
+  function waveFromWt(wt, morph) {
+    if(wt==='PWM') return 'square';
+    if(wt==='FM Bell'||wt==='Vocal') return morph>.5?'sawtooth':'triangle';
+    if(morph<.25) return 'sine';
+    if(morph<.5) return 'triangle';
+    if(morph<.75) return 'sawtooth';
+    return 'square';
+  }
+
+  const m2f = m => 440*Math.pow(2,(m-69)/12);
+
+  function noteOn(midi, vel=.85, isAi=false) {
+    ensureAudio();
+    if(voices.has(midi)) noteOff(midi,true);
+    const now = actx.currentTime;
+    const amp = actx.createGain();
+    co
